@@ -1,7 +1,7 @@
 # Salle de jeux
 
 Lanceur iPad (PWA) qui réunit mes jeux publiés sur `louskyfly.github.io` :
-Vol libre, Base spatiale, Défense robots, City Builder et Détective.
+Vol libre, Base spatiale, Le Dernier Bunker, Défense robots, City Builder, Détective et Métro Rush.
 
 **Jouer :** https://louskyfly.github.io/salle-de-jeux/
 
