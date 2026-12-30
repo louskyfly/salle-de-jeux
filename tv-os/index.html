@@ -49,6 +49,8 @@ body:not([data-screen="accueil"]) #content{background:rgba(14,20,28,.42);border:
 .tile{background:transparent;border:0;color:#fff;cursor:pointer;text-align:center;
  width:clamp(96px,9.6vw,184px);padding:0 clamp(5px,.6vw,12px);flex:0 0 auto}
 .grid .tile{width:25%;margin-bottom:clamp(16px,2.6vh,30px)}
+.tile .ic svg{width:47%;height:47%;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
+.nav .nic svg{width:60%;height:60%;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
 .tile .ic{height:clamp(72px,7.4vw,142px);border-radius:clamp(18px,1.5vw,30px);
  display:flex;align-items:center;justify-content:center;
  font-size:clamp(34px,3.2vw,62px);font-weight:700;color:#fff;
@@ -192,7 +194,7 @@ body.idle.night #bg{filter:brightness(.32) saturate(.75)}
 .nav .nic{width:clamp(44px,3vw,58px);height:clamp(44px,3vw,58px);flex:0 0 auto;margin-right:clamp(14px,1.1vw,22px);
  border-radius:clamp(13px,1vw,19px);display:flex;align-items:center;justify-content:center;
  font-size:clamp(21px,1.6vw,31px);font-weight:700;color:#fff;background:var(--c,#445);
- background:linear-gradient(160deg,rgba(255,255,255,.42),rgba(255,255,255,.05) 55%),var(--c,#445);
+ background:linear-gradient(160deg,rgba(255,255,255,.4),rgba(255,255,255,.05) 55%),linear-gradient(145deg,var(--c,#445),var(--c2,var(--c,#445)));
  border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 24px rgba(0,0,0,.3)}
 .nav.active{background:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.28)}
 .nav.focused{background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(255,255,255,.82));color:#101c28;
@@ -211,7 +213,7 @@ body:not([data-screen="accueil"]) #content{border-radius:clamp(26px,2.2vw,42px);
 .approw{justify-content:flex-start;flex-wrap:wrap;align-content:flex-end}
 .tile{width:clamp(132px,11.4vw,220px);padding:0 clamp(6px,.55vw,11px);margin-bottom:clamp(12px,2vh,22px)}
 .tile .ic{height:clamp(84px,7.3vw,142px);border-radius:clamp(24px,1.9vw,38px);position:relative;overflow:hidden;
- background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,.1) 46%,rgba(255,255,255,.22)),var(--c,#445);
+ background:linear-gradient(160deg,rgba(255,255,255,.42),rgba(255,255,255,.06) 48%,rgba(0,0,0,.10)),linear-gradient(145deg,var(--c,#445),var(--c2,var(--c,#445)));
  border:1px solid rgba(255,255,255,.55);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -14px 28px rgba(0,0,0,.18),0 20px 44px rgba(0,0,0,.36)}
 .tile .ic:after{content:"";position:absolute;left:8%;right:8%;top:5%;height:38%;border-radius:999px;
@@ -253,7 +255,7 @@ body.idle #main,body.idle #hint{opacity:0;pointer-events:none}
  <aside id="sidebar">
   <div id="clock"><div class="time" id="time">--:--</div><div class="date" id="date"></div><div class="weather" id="weather">Météo…</div></div>
   <nav id="dock"></nav>
-  <div id="sidefoot"><div class="logo">Lou<span>OS</span></div><div class="ver">TV · v4 · liquid glass · sans pub</div></div>
+  <div id="sidefoot"><div class="logo">Lou<span>OS</span></div><div class="ver">TV · v5 · liquid glass · sans pub</div></div>
  </aside>
  <main id="main"><div id="head"><h1 id="title">Accueil</h1><div class="sub" id="subtitle"></div></div>
  <section id="content"></section></main>
@@ -271,14 +273,14 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 var APPS=[
- {id:"youtube",name:"YouTube",desc:"Vidéos en plein écran",url:"https://www.youtube.com/tv",c:"#ff2636",ic:"▶"},
- {id:"spotify",name:"Spotify",desc:"Musique et playlists",url:"https://open.spotify.com/",c:"#22c55e",ic:"♫"},
- {id:"lecteur",name:"Lecteur Musique",desc:"Ton lecteur Spotify",url:"https://louskyfly.github.io/lecteur-musique/",c:"#f43f5e",ic:"♪"},
- {id:"jeux",name:"Salle de jeux",desc:"Solo et multijoueurs",url:"https://louskyfly.github.io/salle-de-jeux/",c:"#8b5cf6",ic:"✦"},
- {id:"navigateur",name:"Navigateur",desc:"Recherche web",url:"https://www.google.com/",c:"#38bdf8",ic:"◎"},
- {id:"freebox",name:"Freebox OS",desc:"La vraie interface Freebox",url:"",c:"#f97316",ic:"F"},
- {id:"nas",name:"Fichiers NAS",desc:"Films, photos, musique",url:"",c:"#eab308",ic:"▦"},
- {id:"meteo",name:"Météo",desc:"Prévisions détaillées",url:"https://www.meteofrance.com/",c:"#06b6d4",ic:"☀"}];
+ {id:"youtube",name:"YouTube",desc:"Vidéos en plein écran",url:"https://www.youtube.com/tv",c:"#ff4b4b",c2:"#d90429",ic:"youtube"},
+ {id:"spotify",name:"Spotify",desc:"Musique et playlists",url:"https://open.spotify.com/",c:"#2ee06f",c2:"#0f9d58",ic:"spotify"},
+ {id:"lecteur",name:"Lecteur Musique",desc:"Ton lecteur Spotify",url:"https://louskyfly.github.io/lecteur-musique/",c:"#ff5e7a",c2:"#c2185b",ic:"music"},
+ {id:"jeux",name:"Salle de jeux",desc:"Solo et multijoueurs",url:"https://louskyfly.github.io/salle-de-jeux/",c:"#9d7bff",c2:"#5e35b1",ic:"games"},
+ {id:"navigateur",name:"Navigateur",desc:"Recherche web",url:"https://www.google.com/",c:"#4fc3f7",c2:"#1565c0",ic:"compass"},
+ {id:"freebox",name:"Freebox OS",desc:"La vraie interface Freebox",url:"",c:"#ffb74d",c2:"#e65100",ic:"freebox"},
+ {id:"nas",name:"Fichiers NAS",desc:"Films, photos, musique",url:"",c:"#ffd54f",c2:"#f9a825",ic:"nas"},
+ {id:"meteo",name:"Météo",desc:"Prévisions détaillées",url:"https://www.meteofrance.com/",c:"#4dd0e1",c2:"#0277bd",ic:"weather"}];
 var S=store.get("louos-settings",{});
 if(["aube","lac","foret","mer"].indexOf(S.theme)<0)S.theme="aube";S.profile=S.profile||"Lou";S.night=!!S.night;if(S.v4!==1){S.inset=false;S.v4=1}S.inset=!!S.inset;S.idle=S.idle===undefined?60:S.idle;S.inputs=S.inputs||["Freebox","Console","PC"];
 S.freebox=S.freebox||"mafreebox.freebox.fr";S.nas=S.nas||"";
@@ -288,10 +290,37 @@ var recordings=store.get("louos-recordings",[]);
 var screen="accueil",query="",remoteCode=store.get("louos-remote-code","");
 if(!remoteCode){remoteCode=Math.random().toString(36).slice(2,8).toUpperCase();store.set("louos-remote-code",remoteCode)}
 var SECTIONS=[
- ["accueil","Accueil","Heure, météo, raccourcis","⌂","#111827"],["tv","TV","Direct et guide","▶","#1f2937"],
- ["enregistrements","Enregistrements","Replay et à regarder","●","#e11d48"],["fichiers","Fichiers","NAS et Freebox","▦","#2563eb"],
- ["applications","Applications","Toutes tes applis","✦","#7c3aed"],["recherche","Recherche","Trouver vite","⌕","#0891b2"],
- ["sources","Sources","HDMI et appareils","⎆","#f97316"],["reglages","Réglages","Fond, profils, adresses","⚙","#4b5563"]];
+ ["accueil","Accueil","Heure, météo, raccourcis","home","#5b8def","#2f5fd0"],["tv","TV","Direct et guide","tv","#7e8aa2","#3c465c"],
+ ["enregistrements","Enregistrements","Replay et à regarder","record","#ff5e7a","#c2183f"],["fichiers","Fichiers","NAS et Freebox","folder","#4fc3f7","#1565c0"],
+ ["applications","Applications","Toutes tes applis","apps","#9d7bff","#5e35b1"],["recherche","Recherche","Trouver vite","search","#2fd4c4","#00838f"],
+ ["sources","Sources","HDMI et appareils","hdmi","#ffb74d","#e65100"],["reglages","Réglages","Fond, profils, adresses","settings","#a8b2c1","#5a6577"]];
+
+/* Icônes dessinées style tvOS : même trait, coins ronds, aucun emoji */
+var ICONS={
+ home:'<path d="M4.6 10.9 12 4.2l7.4 6.7V19a1.6 1.6 0 0 1-1.6 1.6H6.2A1.6 1.6 0 0 1 4.6 19z"/><path d="M9.6 20.6v-5.1h4.8v5.1"/>',
+ tv:'<path d="M8.2 3.4 12 6.6l3.8-3.2"/><rect x="3" y="6.6" width="18" height="12" rx="2.6"/><path d="M9.2 21.4h5.6"/>',
+ record:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.7" fill="currentColor" stroke="none"/>',
+ folder:'<path d="M3.6 8.2A2.4 2.4 0 0 1 6 5.8h3.8l2.1 2.6H18a2.4 2.4 0 0 1 2.4 2.4v6.8A2.4 2.4 0 0 1 18 20H6a2.4 2.4 0 0 1-2.4-2.4z"/><path d="M3.6 10.6h16.8"/>',
+ apps:'<rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><rect x="13" y="13" width="7" height="7" rx="2.2"/>',
+ search:'<circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.6 15.6 4.8 4.8"/>',
+ hdmi:'<rect x="7" y="3.2" width="10" height="6.4" rx="2"/><path d="M10 3.2V6M14 3.2V6M12 9.6v3.2c0 2.4-2.6 2.6-2.6 5v2.6"/>',
+ settings:'<circle cx="12" cy="12" r="3.3"/><path d="M12 3.6v3M12 17.4v3M3.6 12h3M17.4 12h3M6.1 6.1l2.1 2.1M15.8 15.8l2.1 2.1M17.9 6.1l-2.1 2.1M8.2 15.8l-2.1 2.1"/>',
+ youtube:'<rect x="3" y="6" width="18" height="12.4" rx="3.6"/><path d="M10.4 9.4v5.6L15.4 12.2z" fill="currentColor" stroke="none"/>',
+ spotify:'<circle cx="12" cy="12" r="8.4"/><path d="M7.6 10.1c3-1 6.2-.8 8.9.7M8 13c2.5-.8 5-.6 7.2.6M8.4 15.7c2-.6 3.9-.4 5.6.5"/>',
+ music:'<path d="M9.2 18.4V6.2L19 4v11.6"/><circle cx="6.6" cy="18.4" r="2.7"/><circle cx="16.4" cy="15.6" r="2.7"/>',
+ games:'<path d="M7.2 7.6h9.6a5 5 0 0 1 4.9 6.1l-.5 2.3a3 3 0 0 1-5.2 1.5L14.6 16H9.4L8 17.5a3 3 0 0 1-5.2-1.5l-.5-2.3a5 5 0 0 1 4.9-6.1z"/><path d="M7.6 10.8v3.4M5.9 12.5h3.4"/><circle cx="15.8" cy="11.2" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="13.6" r="1" fill="currentColor" stroke="none"/>',
+ compass:'<circle cx="12" cy="12" r="8.6"/><path d="m15.8 8.2-1.9 5.7-5.7 1.9 1.9-5.7z"/><circle cx="12" cy="12" r=".9" fill="currentColor" stroke="none"/>',
+ freebox:'<path d="M6.8 8.6a7.4 7.4 0 0 1 10.4 0M9.2 11.2a4 4 0 0 1 5.6 0"/><rect x="3.6" y="14.6" width="16.8" height="5.6" rx="2"/><circle cx="7.4" cy="17.4" r="1" fill="currentColor" stroke="none"/><path d="M11.4 17.4h5.6"/>',
+ nas:'<rect x="4" y="4.4" width="16" height="6.4" rx="2"/><rect x="4" y="13.2" width="16" height="6.4" rx="2"/><circle cx="7.6" cy="7.6" r="1" fill="currentColor" stroke="none"/><circle cx="7.6" cy="16.4" r="1" fill="currentColor" stroke="none"/><path d="M11.6 7.6h4.8M11.6 16.4h4.8"/>',
+ weather:'<circle cx="8.4" cy="8.2" r="3.2"/><path d="M8.4 2.8v1.8M3 8.2h1.8M4.6 4.4l1.3 1.3M12.2 4.4l-1.3 1.3"/><path d="M10.2 20.4h7.4a3.6 3.6 0 0 0 .6-7.1 5.2 5.2 0 0 0-9.9 1.2 3.4 3.4 0 0 0 1.9 5.9z"/>',
+ remote:'<rect x="7.4" y="3" width="9.2" height="18" rx="4.4"/><circle cx="12" cy="9" r="2.6"/><path d="M10 16.8h4"/>',
+ film:'<rect x="3.6" y="5" width="16.8" height="14" rx="2.6"/><path d="M7.6 5v14M16.4 5v14M3.6 9.4h4M3.6 14.6h4M16.4 9.4h4M16.4 14.6h4"/>',
+ series:'<rect x="3" y="6.6" width="18" height="12" rx="2.6"/><path d="m10.4 9.8 4.4 2.8-4.4 2.8z" fill="currentColor" stroke="none"/><path d="M9.2 21.4h5.6"/>',
+ photos:'<rect x="3.6" y="5" width="16.8" height="14" rx="2.6"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="m4.8 17.8 4.8-4.6 3.4 3.2 2.6-2.4 3.6 3.8"/>',
+ doc:'<path d="M7 3.6h6.6L18 8v11.4A1.6 1.6 0 0 1 16.4 21H7a1.6 1.6 0 0 1-1.6-1.6V5.2A1.6 1.6 0 0 1 7 3.6z"/><path d="M13.4 3.6V8.2H18M8.8 13h6.4M8.8 16.6h6.4"/>',
+ download:'<path d="M12 4v10.4M7.4 10.6 12 15.2l4.6-4.6"/><path d="M4.4 17.6v1.6A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.8-1.8v-1.6"/>'
+};
+function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||ICONS.apps)+'</svg>'}
 function save(){store.set("louos-settings",S)}
 function toast(t){var e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},4200)}
 function appById(id){for(var i=0;i<APPS.length;i++)if(APPS[i].id===id)return APPS[i];return null}
@@ -302,10 +331,10 @@ function appUrl(a){
 function openApp(id){var a=appById(id),u=a&&appUrl(a);
  if(!u){toast(id==="nas"?"Adresse du NAS à régler dans Réglages":"Adresse à régler dans Réglages");go("reglages");return}
  toast("Ouverture de "+a.name+"…");setTimeout(function(){location.href=u},250)}
-function tile(a,wide){return '<button class="tile foc'+(wide?" wide":"")+'" style="--c:'+a.c+'" data-app="'+a.id+'"><div class="ic">'+a.ic+'</div><b>'+esc(a.name)+'</b><span>'+esc(a.desc)+'</span></button>'}
+function tile(a,wide){return '<button class="tile foc'+(wide?" wide":"")+'" style="--c:'+a.c+';--c2:'+(a.c2||a.c)+'" data-app="'+a.id+'"><div class="ic">'+icon(a.ic)+'</div><b>'+esc(a.name)+'</b><span>'+esc(a.desc)+'</span></button>'}
 function btn(label,act,cls){return '<button class="btn foc '+(cls||"")+'" data-act="'+act+'">'+label+'</button>'}
 function renderNav(){$("#dock").innerHTML=SECTIONS.map(function(s){
- return '<button class="nav foc'+(screen===s[0]?" active":"")+'" style="--c:'+s[4]+'" data-go="'+s[0]+'"><span class="nic">'+s[3]+'</span>'+s[1]+'<small>'+s[2]+'</small></button>'}).join("")}
+ return '<button class="nav foc'+(screen===s[0]?" active":"")+'" style="--c:'+s[4]+';--c2:'+s[5]+'" data-go="'+s[0]+'"><span class="nic">'+icon(s[3])+'</span>'+s[1]+'<small>'+s[2]+'</small></button>'}).join("")}
 function go(id){screen=id;render();armIdle()}
 function render(){
  document.body.className="theme-"+S.theme+(S.night?" night":"")+(S.inset?" inset":"")+(document.body.classList.contains("idle")?" idle":"");
@@ -318,7 +347,7 @@ function render(){
   sub.textContent="";
   var row=S.order.map(appById).filter(Boolean);
   c.innerHTML='<div class="approw">'+row.map(function(a){return tile(a)}).join("")
-   +'<button class="tile foc" style="--c:#3f5a52" data-act="remote"><div class="ic">⌁</div><b>Télécommande</b><span>Ton téléphone pilote la télé</span></button></div>';
+   +'<button class="tile foc" style="--c:#3ec6a7;--c2:#147d6f" data-act="remote"><div class="ic">'+icon("remote")+'</div><b>Télécommande</b><span>Ton téléphone pilote la télé</span></button></div>';
  }else if(screen==="tv"){
   sub.textContent="Le direct viendra de ta Freebox, sur le réseau de la maison.";
   c.innerHTML='<div class="panel"><h2 style="margin-top:0">Freebox locale</h2><p>Adresse actuelle : <b>'+esc(S.freebox)+'</b>. '
@@ -334,8 +363,8 @@ function render(){
  }else if(screen==="fichiers"){
   sub.textContent="Films, photos et musique de la maison.";
   c.innerHTML='<div class="grid">'
-   +["Films","Séries","Photos","Musique","Documents","Téléchargements"].map(function(n,i){
-     return '<button class="tile foc" style="--c:'+["#ff2636","#8b5cf6","#38bdf8","#22c55e","#eab308","#f97316"][i]+'" data-act="open-nas"><div class="ic">▦</div><b>'+n+'</b><span>'+(S.nas?esc(S.nas):"NAS à brancher dans Réglages")+'</span></button>'}).join("")
+   +[["Films","film","#ff5e7a","#c2183f"],["Séries","series","#9d7bff","#5e35b1"],["Photos","photos","#4fc3f7","#1565c0"],["Musique","music","#2ee06f","#0f9d58"],["Documents","doc","#ffd54f","#f9a825"],["Téléchargements","download","#ffb74d","#e65100"]].map(function(n){
+     return '<button class="tile foc" style="--c:'+n[2]+';--c2:'+n[3]+'" data-act="open-nas"><div class="ic">'+icon(n[1])+'</div><b>'+n[0]+'</b><span>'+(S.nas?esc(S.nas):"NAS à brancher dans Réglages")+'</span></button>'}).join("")
    +'</div><div class="panel"><p>Le NAS de chez ton père n’est pas sur le réseau de chez ta mère : ici, on branchera le stockage local de chez elle, Freebox ou disque réseau. Adresse configurable dans Réglages, aucun mot de passe demandé ici.</p></div>';
  }else if(screen==="applications"){
   sub.textContent="L’ordre se change dans Réglages.";
