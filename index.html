@@ -62,6 +62,10 @@ header .clock span{display:block;color:var(--mute);font-size:13px}header .clock 
 .tile .live{position:absolute;right:12px;top:12px;z-index:2;font-size:12px;font-weight:700;background:#22c55e;color:#062;border-radius:99px;padding:4px 10px;display:none}
 .tile.running .live{display:block}
 
+#tabs{display:flex;gap:8px;background:#ffffff12;border:1px solid #ffffff1f;border-radius:999px;padding:5px;margin-left:18px}
+#tabs button{border:0;background:transparent;color:var(--mute);font-weight:800;font-size:15px;padding:9px 20px;border-radius:999px;cursor:pointer}
+#tabs button.on{background:#fff;color:#17103a}
+#hubLink{display:none;margin-left:10px;border:1px solid #ffffff2a;background:#ffffff10;color:var(--ink);font-weight:700;font-size:13px;padding:9px 14px;border-radius:999px;cursor:pointer}
 footer{position:relative;display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px;gap:10px}
 footer .hint{opacity:.85}
 #installTip{display:none}
@@ -104,7 +108,9 @@ footer .hint{opacity:.85}
   <canvas id="stars"></canvas>
   <header>
     <img src="apple-touch-icon.png" alt="">
-    <div><h1>Salle de jeux</h1><div class="sub">Choisis un jeu</div></div>
+    <div><h1>Salle de jeux</h1><div class="sub" id="sub">Choisis un jeu</div></div>
+    <nav id="tabs" aria-label="Onglets"><button id="tabSolo">Solo</button><button id="tabMulti">Multijoueurs</button></nav>
+    <button id="hubLink">Lier mon hub privé</button>
     <div class="clock"><b id="hh">--:--</b><span id="dd"></span></div>
   </header>
   <div id="shelf" role="list"></div>
@@ -151,6 +157,16 @@ const GAMES = [
   { id:'metro-rush', name:'Métro Rush', url:'/metro-rush/', icon:'/metro-rush/apple-touch-icon.png', shot:'img/metro-rush.jpg',
     desc:'Fonce sur les rails, saute les barrières, grimpe sur les trains et échappe au gardien et à son chien.', tag:'Runner 3D', c:'#ff9f1c' },
 ];
+const MULTI = [
+  { id:'manette', name:'Mini-jeux manette', url:'manette/', icon:'manette/icon.svg', shotGrad:'linear-gradient(135deg,#ff3b4e,#8b5cf6 55%,#22d3ee)',
+    desc:'L’iPad est l’écran, les téléphones deviennent manettes : esquive, air hockey, quiz, cible, course, réflexe et territoire. QR code, aucun compte.', tag:'1 à 8 téléphones', c:'#ff3b4e' },
+  { id:'loup-garou', name:'Loup-Garou', hub:true, icon:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1b1442"/><path d="M68 14a38 38 0 1 0 18 54A44 44 0 0 1 68 14Z" fill="#f5d76e"/></svg>'), shotGrad:'linear-gradient(135deg,#241a5e,#7a1f6e)',
+    desc:'Le grand jeu de la classe 209, animé par lou. Les élèves rejoignent par QR code quand lou ouvre la partie.', tag:'Classe entière', c:'#a78bfa' },
+  { id:'blindtest', name:'Blindtest', hub:true, icon:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#123524"/><path d="M42 72V30l34-8v40" fill="none" stroke="#4ade80" stroke-width="7" stroke-linecap="round"/><circle cx="34" cy="74" r="10" fill="#4ade80"/><circle cx="68" cy="64" r="10" fill="#4ade80"/></svg>'), shotGrad:'linear-gradient(135deg,#14532d,#0f766e)',
+    desc:'Devine les titres le plus vite possible, animé par lou pour la classe 209.', tag:'Classe entière', c:'#4ade80' },
+];
+const ALL = GAMES.concat(MULTI.filter(g=>g.url));
+let tab = 'solo';
 const LS = 'salledejeux.v1';
 const store = (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } })();
 store.last = store.last || {}; store.btn = store.btn || {};
@@ -169,17 +185,22 @@ function ago(t){
   const h = Math.round(m/60); if(h<24) return 'il y a '+h+' h';
   const d = Math.round(h/24); return d===1 ? 'hier' : 'il y a '+d+' j';
 }
+function visibleGames(){ return tab==='multi' ? MULTI : GAMES; }
 function renderTiles(){
   shelf.innerHTML='';
-  GAMES.forEach((g,i)=>{
+  $('#tabSolo').classList.toggle('on',tab==='solo');
+  $('#tabMulti').classList.toggle('on',tab==='multi');
+  $('#hubLink').style.display = tab==='multi' ? 'block' : 'none';
+  $('#sub').textContent = tab==='multi' ? 'À plusieurs, téléphones et classe' : 'Choisis un jeu';
+  visibleGames().forEach((g,i)=>{
     const b=document.createElement('button');
     b.className='tile'+(frames[g.id]?' running':''); b.setAttribute('role','listitem'); b.dataset.id=g.id; b.style.setProperty('--c',g.c);
     const last = store.last[g.id];
-    b.innerHTML=`<div class="shot" style="background-image:url('${g.shot}')"></div>
+    b.innerHTML=`<div class="shot" style="${g.shotGrad?`background:${g.shotGrad}`:`background-image:url('${g.shot}')`}"></div>
       <div class="ico" style="background-image:url('${g.icon}')"></div><span class="live">En cours</span>
       <div class="txt"><h2>${g.name}</h2><p>${g.desc}</p>
       <div class="meta"><span class="tag">${last?'Joué '+ago(last):g.tag}</span><span class="play">${frames[g.id]?'Reprendre':'Jouer'}</span></div></div>`;
-    b.addEventListener('click',()=>openGame(g.id));
+    b.addEventListener('click',()=>g.hub?openHub(g):openGame(g.id));
     b.addEventListener('focus',()=>{sel=i;});
     shelf.appendChild(b);
   });
@@ -187,7 +208,7 @@ function renderTiles(){
 
 /* ---------- Ouvrir / fermer un jeu ---------- */
 function openGame(id, fromHistory){
-  const g = GAMES.find(x=>x.id===id); if(!g) return;
+  const g = ALL.find(x=>x.id===id); if(!g) return;
   // un seul jeu gardé en mémoire à la fois (iPad : mémoire limitée)
   for(const k in frames){ if(k!==id){ frames[k].remove(); delete frames[k]; } }
   current=id; store.last[id]=Date.now(); save();
@@ -237,16 +258,16 @@ function goHome(fromHistory){
 }
 function reloadGame(){
   const f=frames[current]; if(!f) return; closeSheet(false);
-  loading.classList.remove('gone'); f.src=GAMES.find(g=>g.id===current).url;
+  loading.classList.remove('gone'); f.src=ALL.find(g=>g.id===current).url;
 }
 addEventListener('popstate',()=>{
   const id=location.hash.slice(1);
-  if(GAMES.some(g=>g.id===id)) openGame(id,true); else if(current) goHome(true);
+  if(ALL.some(g=>g.id===id)) openGame(id,true); else if(current) goHome(true);
 });
 
 /* ---------- Feuille « Menu » ---------- */
 function openSheet(){
-  const g=GAMES.find(x=>x.id===current); if(!g) return;
+  const g=ALL.find(x=>x.id===current); if(!g) return;
   $('#shIco').src=g.icon; $('#shName').textContent=g.name; sheet.classList.add('on'); pauseGame(current,true); $('#bResume').focus();
 }
 function closeSheet(refocus=true){ sheet.classList.remove('on'); if(refocus){ pauseGame(current,false); focusGame(); } }
@@ -293,7 +314,7 @@ addEventListener('keydown',e=>{
   if(sheet.classList.contains('on')){ if(e.key==='Escape') closeSheet(); return; }
   if(current) return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-    sel=(sel+(e.key==='ArrowRight'?1:-1)+GAMES.length)%GAMES.length;
+    const n=visibleGames().length; sel=(sel+(e.key==='ArrowRight'?1:-1)+n)%n;
     shelf.children[sel].focus(); shelf.children[sel].scrollIntoView({inline:'center',behavior:'smooth',block:'nearest'}); e.preventDefault();
   }
 });
@@ -307,7 +328,7 @@ function pollPad(){
     const now={r:bt(15)||ax>.6,l:bt(14)||ax<-.6,a:bt(0)};
     if(now.r&&!padPrev.r) dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));
     if(now.l&&!padPrev.l) dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft'}));
-    if(now.a&&!padPrev.a) openGame(GAMES[sel].id);
+    if(now.a&&!padPrev.a){const g=visibleGames()[sel]; if(g) g.hub?openHub(g):openGame(g.id);}
     padPrev=now;
   }
   requestAnimationFrame(pollPad);
@@ -333,10 +354,31 @@ tick(); setInterval(tick,15000);
 const standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
 if(!standalone && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document){ $('#installTip').style.display='inline'; }
 
+/* ---------- Onglets + hub privé (lien stocké sur cet appareil seulement) ---------- */
+function setTab(t){ tab=t; sel=0; store.tab=t; save(); renderTiles(); shelf.scrollTo({left:0}); }
+$('#tabSolo').onclick=()=>setTab('solo');
+$('#tabMulti').onclick=()=>setTab('multi');
+function hubUrl(){ try{ return localStorage.getItem('salledejeux.hubPrive')||''; }catch(e){ return ''; } }
+function askHubLink(){
+  const cur=hubUrl();
+  const v=prompt('Colle le lien de ton hub privé Événements 209.\nIl reste uniquement sur cet iPad, jamais dans le code du site.\nLaisse vide pour l’effacer.',cur);
+  if(v===null) return false;
+  try{ if(v.trim()) localStorage.setItem('salledejeux.hubPrive',v.trim()); else localStorage.removeItem('salledejeux.hubPrive'); }catch(e){}
+  return !!v.trim();
+}
+$('#hubLink').onclick=askHubLink;
+function openHub(g){
+  let u=hubUrl();
+  if(!u){ if(!askHubLink()) return; u=hubUrl(); }
+  store.last[g.id]=Date.now(); save();
+  window.open(u,'_blank');
+}
+
 /* ---------- Démarrage ---------- */
+tab = store.tab==='multi' ? 'multi' : 'solo';
 renderTiles();
 const start=location.hash.slice(1);
-if(GAMES.some(g=>g.id===start)) openGame(start,true);
+if(ALL.some(g=>g.id===start)) openGame(start,true);
 else setTimeout(()=>shelf.children[0]&&shelf.children[0].focus({preventScroll:true}),50);
 document.addEventListener('gesturestart',e=>e.preventDefault());
 </script>
