@@ -477,14 +477,108 @@ body:not([data-screen="accueil"]) #main{top:clamp(118px,15vh,168px);right:0;padd
 body.idle #main,body.idle #hint{opacity:0;pointer-events:none}
 @media(max-width:1100px){#sidebar{width:520px}.atvwrap{flex-basis:230px}.atvwrap:first-child{flex-basis:320px}}
 @media(prefers-reduced-motion:reduce){#sidebar,.nav,#menupill,.atvcard{transition:none}}
+
+/* ===== v9 : recopie disposition Apple TV des captures de lou =====
+   Barre latérale liquid glass sombre à gauche (profil+heure, recherche,
+   sections icône+nom, sélection pastille blanche), héros nature plein
+   écran, cartes 16/9 en bas décalées à droite, points de pagination,
+   centre de contrôle sans panneau en haut à droite qui apparaît puis
+   disparaît. Aucune image ni logo Apple. */
+#shade{background:linear-gradient(to top,rgba(0,0,0,.72),rgba(0,0,0,0) 48%),linear-gradient(to right,rgba(0,0,0,.18),rgba(0,0,0,0) 40%)}
+/* --- Barre latérale gauche --- */
+#rail{position:absolute;left:clamp(22px,2.2vw,42px);top:clamp(22px,3.4vh,38px);bottom:clamp(22px,3.4vh,38px);
+ width:clamp(300px,17.2vw,332px);z-index:5;display:flex;flex-direction:column;
+ padding:clamp(22px,3vh,32px) 14px clamp(18px,2.6vh,28px);border-radius:34px;color:#fff;
+ background:linear-gradient(165deg,rgba(58,48,42,.62),rgba(18,18,20,.78) 46%,rgba(10,10,12,.86));
+ -webkit-backdrop-filter:blur(34px) saturate(1.5) brightness(.92);backdrop-filter:blur(34px) saturate(1.5) brightness(.92);
+ border:1px solid rgba(255,255,255,.20);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 1px 0 0 rgba(255,255,255,.14),0 34px 90px rgba(0,0,0,.48);
+ transition:opacity 1s,transform .5s cubic-bezier(.2,1.2,.3,1)}
+body.idle #rail{opacity:0;transform:translateX(-40px);pointer-events:none}
+.railhead{display:flex;align-items:center;gap:12px;padding:2px 14px 0;margin-bottom:clamp(20px,3.2vh,32px)}
+.railhead .avatar{width:44px;height:44px;font-size:19px;border:0;flex:0 0 auto}
+.railhead b{font-size:21px;font-weight:600;letter-spacing:-.2px}
+.railhead .rtime{margin-left:auto;font-size:19px;font-weight:500;color:rgba(255,255,255,.72)}
+.railitem{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:0;cursor:pointer;
+ background:transparent;color:rgba(255,255,255,.94);font-family:inherit;
+ font-size:clamp(18px,1.18vw,23px);font-weight:550;letter-spacing:-.25px;
+ padding:clamp(7px,1vh,10px) 14px;border-radius:16px;margin-bottom:2px;
+ transition:background .18s,color .18s,transform .18s}
+.railitem .ric{width:37px;height:37px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ color:#fff;background:linear-gradient(150deg,var(--c,#555),var(--c2,var(--c,#555)));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 18px rgba(0,0,0,.32)}
+.railitem .ric svg{width:58%;height:58%}
+.railitem.plain .ric{background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.railitem.active{background:linear-gradient(180deg,#fff,rgba(255,255,255,.92));color:#111;
+ box-shadow:0 14px 34px rgba(0,0,0,.38)}
+.railitem.focused{background:linear-gradient(180deg,#fff,rgba(255,255,255,.9));color:#111;transform:scale(1.035);
+ box-shadow:0 18px 42px rgba(0,0,0,.46)}
+.railitem.active .ric,.railitem.focused .ric{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 14px rgba(0,0,0,.25)}
+.railsec{font-size:17px;font-weight:600;color:rgba(255,255,255,.52);padding:0 16px;
+ margin:clamp(14px,2.4vh,24px) 0 8px;letter-spacing:-.1px}
+.railfoot{margin-top:auto;padding:0 16px;font-size:16px;color:rgba(255,255,255,.5);line-height:1.35}
+.railfoot b{color:rgba(255,255,255,.82);font-size:18px}
+/* --- Contenu décalé à droite de la barre, comme la capture --- */
+#main{left:clamp(360px,20.6vw,398px);right:0;top:0;bottom:0;
+ padding:clamp(30px,4.6vh,52px) clamp(34px,3vw,58px) clamp(26px,3.8vh,42px) 8px}
+body:not([data-screen="accueil"]) #main{top:clamp(26px,4vh,46px);right:0;padding-top:0}
+body[data-screen="accueil"] #main{justify-content:flex-end}
+.heroText{display:none}
+.atvdots{display:flex;justify-content:center;gap:10px;margin:0 0 clamp(16px,2.6vh,28px)}
+.atvdots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.4)}
+.atvdots i.on{background:#fff}
+.atvrow{gap:clamp(18px,1.5vw,30px);padding:16px 4px 6px;margin:-16px -4px 0}
+.atvwrap{flex:0 0 clamp(272px,16.2vw,312px)}
+.atvwrap:first-child{flex-basis:clamp(272px,16.2vw,312px)}
+.atvcard{aspect-ratio:16/9;border-radius:18px;border:1px solid rgba(255,255,255,.22);
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+ background-size:cover;background-position:center;
+ box-shadow:0 22px 50px rgba(0,0,0,.5);transition:transform .28s cubic-bezier(.2,1.25,.3,1),box-shadow .25s}
+.atvcard:before{display:none}
+.atvcard .word{position:relative;z-index:1;font-size:clamp(30px,2.2vw,43px);font-weight:800;letter-spacing:-1px;
+ text-shadow:0 3px 22px rgba(0,0,0,.65);padding:0 18px;text-align:center;line-height:1.05}
+.atvcard .bic{display:none}
+.atvcard.focused{transform:scale(1.075) translateY(-7px);
+ box-shadow:0 0 0 4px rgba(255,255,255,.97),0 36px 76px rgba(0,0,0,.6)}
+.atvwrap>b{font-size:clamp(19px,1.35vw,26px);font-weight:650;margin-top:15px}
+.atvwrap>span{font-size:clamp(15px,1.08vw,21px);color:rgba(255,255,255,.68);opacity:1;margin-top:3px}
+/* --- Centre de contrôle haut droite, sans panneau, façon capture --- */
+#menupill{right:clamp(34px,3vw,58px);top:clamp(28px,4vh,44px);padding:11px 20px;font-size:21px;
+ background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.14) 55%,rgba(20,20,22,.22))}
+#sidebar{right:clamp(34px,3vw,58px);top:clamp(28px,4vh,44px);width:clamp(520px,31vw,600px)}
+#clock{background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+ padding:6px 8px 14px;margin-bottom:8px;border-radius:0}
+#clock .profile .weather{display:none}
+#clock .avatar{width:52px;height:52px}
+.clockr .time{font-size:34px;font-weight:600;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.clockr .date{display:none}
+#dock{grid-template-columns:repeat(4,1fr);gap:14px}
+.nav:nth-child(-n+5){grid-column:span 2}
+.nav{height:clamp(82px,9.6vh,100px);font-size:clamp(17px,1.15vw,22px);border-radius:999px;padding:14px 26px;
+ background:linear-gradient(160deg,rgba(255,255,255,.42),rgba(255,255,255,.20) 52%,rgba(24,24,26,.30));
+ border:1px solid rgba(255,255,255,.5)}
+.nav:before{display:none}
+.nav .nic{width:52px;height:52px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4)}
+.nav:nth-child(1){grid-row:span 2;height:auto;border-radius:40px;flex-direction:column;justify-content:center;gap:16px;text-align:center;padding:26px}
+.nav:nth-child(1) .nic{width:104px;height:104px;margin:0;background:transparent;border:0;box-shadow:none}
+.nav:nth-child(1) .nic svg{width:82%;height:82%}
+.nav:nth-child(1) .nlab{font-size:24px}
+.nav:nth-child(n+6){width:104px;height:104px;border-radius:50%;padding:0;justify-content:center;justify-self:center}
+.nav:nth-child(n+6) .nic{width:56px;height:56px;margin:0;background:transparent;border:0;box-shadow:none}
+.nav:nth-child(n+6) .nic svg{width:88%;height:88%}
+.nav:nth-child(n+6) .nlab{display:none}
+.nav.focused{background:linear-gradient(180deg,#fff,rgba(255,255,255,.9));color:#111}
+@media(max-width:1100px){#rail{width:280px}#main{left:322px}.atvwrap{flex-basis:250px}}
+@media(max-width:820px){#rail{display:none}#main{left:0;padding-left:34px}}
 </style></head><body>
 <div id="bg"></div><div id="shade"></div>
 <div id="app">
+ <aside id="rail"></aside>
  <button id="menupill" aria-label="Ouvrir le centre de contrôle"><span id="pillTime">--:--</span><span id="pillIc"></span><small>Menu ↑</small></button>
  <aside id="sidebar">
   <div id="clock"><div class="profile"><span class="avatar">L</span><div><b id="profileName">Lou</b><div class="weather" id="weather">Météo…</div></div></div><div class="clockr"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div></div>
   <nav id="dock"></nav>
-  <div id="sidefoot"><div class="logo">Lou<span>OS</span></div><div class="ver">TV · v8 · liquid glass · sans pub</div></div>
+  <div id="sidefoot"><div class="logo">Lou<span>OS</span></div><div class="ver">TV · v9 · liquid glass · sans pub</div></div>
  </aside>
  <main id="main"><div id="toprow"><button class="searchpill foc" data-go="recherche"><span id="searchIc"></span>Rechercher un film, une appli…</button><div class="topclock"><b id="topTime">--:--</b><span id="topDate"></span></div></div><div id="head"><h1 id="title">Accueil</h1><div class="sub" id="subtitle"></div></div>
  <section id="content"></section></main>
@@ -573,22 +667,41 @@ function btn(label,act,cls){return '<button class="btn foc '+(cls||"")+'" data-a
 function ccTiles(){
  var timer=S.idle===0?"Jamais":S.idle===20?"20 s":S.idle===300?"5 min":"1 min";
  return [
-  ["cc-settings","settings","#8e9bb0","#4a5568","Réglages","Fond, profils, adresses",screen==="reglages"],
-  ["cc-wifi","wifi","#3d9bff","#0a5cff","Wi-Fi",navigator.onLine?"Connecté":"Hors ligne",navigator.onLine],
-  ["cc-audio","audio","#ff9f2e","#e65100","Audio","Sortie de la télé",false],
+  ["cc-sleep","power","#5b8def","#2f5fd0","Veille","Écran nature",false],
+  ["cc-wifi","wifi","#3d9bff","#0a5cff","Wi-Fi",navigator.onLine?"Maison":"Hors ligne",navigator.onLine],
   ["cc-dnd","moon","#7d6bff","#4527a0","Ne pas déranger",S.dnd?"Activé":"Désactivé",S.dnd],
-  ["cc-timer","timer","#2fd4c4","#00838f","Minuterie veille",timer,false],
-  ["cc-sources","hdmi","#ffb74d","#e65100","Sources HDMI",S.inputs.join(" · "),screen==="sources"],
-  ["cc-profile","home","#ff5e7a","#c2183f","Profil",S.profile,false],
-  ["cc-sleep","power","#5b8def","#2f5fd0","Veille photo","Écran nature",false]]}
+  ["cc-audio","audio","#ff9f2e","#e65100","Audio","Sortie de la télé",false],
+  ["cc-timer","timer","#2fd4c4","#00838f","Minuterie",timer,false],
+  ["cc-settings","settings","#8e9bb0","#4a5568","Réglages","Fond, profils",screen==="reglages"],
+  ["cc-sources","hdmi","#ffb74d","#e65100","Sources","HDMI",screen==="sources"],
+  ["cc-profile","home","#ff5e7a","#c2183f","Profil",S.profile,false]]}
 function renderNav(){$("#dock").innerHTML=ccTiles().map(function(s){
  return '<button class="nav foc'+(s[6]?" active":"")+'" style="--c:'+s[2]+';--c2:'+s[3]+'" data-act="'+s[0]+'"><span class="nic">'+icon(s[1])+'</span><span class="nlab">'+s[4]+'<small>'+esc(s[5])+'</small></span></button>'}).join("");
  bind()}
+
+function railItem(goId,appId,ic,c,c2,label,active,plain){
+ return '<button class="railitem foc'+(active?" active":"")+(plain?" plain":"")+'" style="--c:'+c+';--c2:'+c2+'" '
+  +(appId?'data-app="'+appId+'"':'data-go="'+goId+'"')+'><span class="ric">'+icon(ic)+'</span>'+label+'</button>'}
+function renderRail(){
+ var apps=["netflix","youtube","spotify","lecteur"].map(appById).filter(Boolean);
+ var h='<div class="railhead"><span class="avatar">'+esc((S.profile||"L").charAt(0))+'</span><b>'+esc(S.profile)+'</b><span class="rtime" id="railTime">--:--</span></div>'
+  +railItem("recherche",null,"search","#666","#333","Recherche",screen==="recherche",true)
+  +railItem("accueil",null,"home","#222","#000","Accueil",screen==="accueil")
+  +apps.map(function(a){return railItem(null,a.id,a.ic,a.c,a.c2||a.c,esc(a.name),false)}).join("")
+  +'<div class="railsec">Chaînes et applis</div>'
+  +["freebox","navigateur","meteo"].map(appById).filter(Boolean).map(function(a){
+     return railItem(null,a.id,a.ic,a.c,a.c2||a.c,esc(a.name),false)}).join("")
+  +railItem("applications",null,"apps","#9d7bff","#5e35b1","Toutes les applis",screen==="applications")
+  +railItem("reglages",null,"settings","#8e9bb0","#4a5568","Réglages",screen==="reglages")
+  +'<div class="railfoot"><b>LouOS</b><br><span id="railWeather">Météo…</span></div>';
+ $("#rail").innerHTML=h;bind();
+ var rt=$("#railTime");if(rt)rt.textContent=$("#time").textContent;
+ var rw=$("#railWeather"),w=$("#weather");if(rw&&w)rw.textContent=w.textContent}
 function go(id){screen=id;closeMenu(false);render();armIdle()}
 function render(){
  document.body.className="theme-"+S.theme+((S.night||S.dnd)?" night":"")+(S.inset?" inset":"")+(document.body.classList.contains("idle")?" idle":"")+(typeof menuOpen!=="undefined"&&menuOpen?" menu-open":"");
  document.body.setAttribute("data-screen",screen);
- renderNav();
+ renderNav();renderRail();
  var sec=null;SECTIONS.forEach(function(s){if(s[0]===screen)sec=s});
  $("#title").textContent=sec?sec[1]:"Accueil";
  var c=$("#content"),sub=$("#subtitle");
@@ -603,13 +716,21 @@ function render(){
   function atv(goId,ic,c,c2,title,desc,img){
    return '<div class="atvwrap"><button class="atvcard foc" style="--c:'+c+';--c2:'+c2+(img?";background-image:linear-gradient(to top,rgba(6,10,16,.55),rgba(6,10,16,.05) 60%),url(&quot;"+img+"&quot;)":"")+'" data-go="'+goId+'"><span class="bic">'+icon(ic)+'</span></button><b>'+title+'</b><span>'+desc+'</span></div>'}
   var homeApps=["netflix","youtube","spotify","lecteur","freebox","navigateur","meteo"].map(appById).filter(Boolean);
-  c.innerHTML='<div class="heroText"><h1>Bonjour, '+esc(S.profile)+'</h1></div>'
+  var art={netflix:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Sunset_In_Key_West_Florida_United_States_Seascape_Photography_%28193289517%29.jpeg/800px-Sunset_In_Key_West_Florida_United_States_Seascape_Photography_%28193289517%29.jpeg",
+   youtube:"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg/800px-Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg",
+   spotify:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Forest_mist_%28Unsplash%29.jpg/800px-Forest_mist_%28Unsplash%29.jpg",
+   lecteur:"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg/800px-Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg",
+   freebox:"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg/800px-Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg",
+   navigateur:"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg/800px-Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg",
+   meteo:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Forest_mist_%28Unsplash%29.jpg/800px-Forest_mist_%28Unsplash%29.jpg"};
+  c.innerHTML='<div class="atvdots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
    +'<div class="atvrow">'
-   +homeApps.map(function(a){return '<div class="atvwrap"><button class="atvcard foc" style="--c:'+a.c+';--c2:'+(a.c2||a.c)+'" data-app="'+a.id+'"><span class="bic">'+icon(a.ic)+'</span></button><b>'+esc(a.name)+'</b><span>'+esc(a.desc)+'</span></div>'}).join("")
+   +homeApps.map(function(a){
+     return '<div class="atvwrap"><button class="atvcard foc" style="--c:'+a.c+';--c2:'+(a.c2||a.c)
+      +';background-image:linear-gradient(to top,rgba(0,0,0,.58),rgba(0,0,0,.08) 62%),url(&quot;'+art[a.id]+'&quot;)" data-app="'+a.id+'">'
+      +'<span class="word">'+esc(a.name)+'</span></button><b>'+esc(a.name)+'</b><span>'+esc(a.desc)+'</span></div>'}).join("")
    +atv("recherche","search","#2fd4c4","#00838f","Recherche","Trouver vite")
    +atv("applications","apps","#9d7bff","#5e35b1","Toutes les applis","")
-   +atv("fichiers","folder","#4fc3f7","#1565c0","Fichiers","")
-   +atv("enregistrements","record","#ff5e7a","#c2183f","Enregistrements","")
    +'</div>';
  }else if(screen==="tv"){
   sub.textContent="Le direct viendra de ta Freebox, sur le réseau de la maison.";
@@ -738,7 +859,7 @@ function armMenu(){clearTimeout(menuTimer);
 function openMenu(keep){if(!menuOpen)prevFocus=focused;menuOpen=true;
  document.body.classList.add("menu-open");armMenu();
  var tiles=document.querySelectorAll("#dock .nav");
- setFocus(keep&&focused&&(" "+focused.className+" ").indexOf(" nav ")>=0?focused:tiles[0])}
+ setFocus(keep&&focused&&(" "+focused.className+" ").indexOf(" nav ")>=0?focused:(tiles[5]||tiles[0]))}
 function reopen(act){menuOpen=false;openMenu();var t=document.querySelector('#dock [data-act="'+act+'"]');if(t)setFocus(t)}
 function closeMenu(restore){if(!menuOpen)return;menuOpen=false;clearTimeout(menuTimer);
  document.body.classList.remove("menu-open");
@@ -746,7 +867,10 @@ function closeMenu(restore){if(!menuOpen)return;menuOpen=false;clearTimeout(menu
 function setFocus(el){if(focused)focused.classList.remove("focused");focused=el;
  if(el){el.classList.add("focused");try{el.focus()}catch(e){}
   try{el.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}}
-function focusFirst(){var content=document.querySelectorAll("#content .foc");
+function focusFirst(){
+ if(screen==="accueil"){var home=document.querySelector('#rail [data-go="accueil"]');
+  if(home)return setFocus(home)}
+ var content=document.querySelectorAll("#content .foc");
  setFocus(content.length?content[0]:focusables()[0])}
 function move(dir){
  var els=focusables();if(!focused||els.indexOf(focused)<0)return focusFirst();
@@ -792,7 +916,7 @@ try{if(window.webapis&&webapis.tvinputdevice){
 /* Horloge et météo réelle, Montpellier par défaut */
 function tick(){var d=new Date();
  $("#time").textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);var pt=$("#pillTime");if(pt)pt.textContent=$("#time").textContent;
- var pn=$("#profileName");if(pn)pn.textContent=S.profile;$("#date").textContent=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});var tt=$("#topTime");if(tt){tt.textContent=$("#time").textContent;$("#topDate").textContent=$("#date").textContent}}
+ var pn=$("#profileName");if(pn)pn.textContent=S.profile;var rt2=$("#railTime");if(rt2)rt2.textContent=$("#time").textContent;$("#date").textContent=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});var tt=$("#topTime");if(tt){tt.textContent=$("#time").textContent;$("#topDate").textContent=$("#date").textContent}}
 tick();setInterval(tick,15000);var si=$("#searchIc");if(si)si.innerHTML=icon("search");
 var pi=$("#pillIc");if(pi)pi.innerHTML=icon("apps");
 var mp=$("#menupill");if(mp)mp.onclick=function(){armIdle();openMenu()};
@@ -801,7 +925,7 @@ function weather(){
  var url="https://api.open-meteo.com/v1/forecast?latitude=43.61&longitude=3.88&current=temperature_2m,weather_code&timezone=Europe%2FParis";
  function show(j){try{var c=j.current,t=Math.round(c.temperature_2m);
   var w={0:"Soleil",1:"Éclaircies",2:"Nuageux",3:"Couvert",45:"Brouillard",51:"Bruine",61:"Pluie",71:"Neige",80:"Averses",95:"Orage"}[c.weather_code]||"Météo";
-  $("#weather").textContent="Montpellier · "+t+" °C · "+w}catch(e){$("#weather").textContent="Météo indisponible"}}
+  var wt="Montpellier · "+t+" °C · "+w;$("#weather").textContent=wt;var rw2=$("#railWeather");if(rw2)rw2.textContent=wt}catch(e){$("#weather").textContent="Météo indisponible"}}
  if(window.fetch)fetch(url).then(function(r){return r.json()}).then(show).catch(function(){$("#weather").textContent="Météo indisponible"});
  else{$("#weather").textContent="Météo indisponible"}}
 weather();
