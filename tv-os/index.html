@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1920,height=1080,initial-scale=1">
+<title>LouOS TV</title>
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#07090f;color:#f5f7fb;font-family:Arial,Helvetica,sans-serif}
+body{font-size:28px}
+#bg{position:fixed;left:0;top:0;right:0;bottom:0;background:radial-gradient(circle at 78% 8%,rgba(229,9,20,.38),transparent 34%),radial-gradient(circle at 12% 92%,rgba(37,99,235,.34),transparent 38%),linear-gradient(135deg,#090b12,#111827 55%,#05070c);transition:filter .3s}
+body.theme-violet #bg{background:radial-gradient(circle at 80% 10%,rgba(147,51,234,.45),transparent 36%),radial-gradient(circle at 10% 90%,rgba(236,72,153,.3),transparent 38%),linear-gradient(135deg,#0d0716,#1e1033 55%,#07040d)}
+body.theme-ocean #bg{background:radial-gradient(circle at 80% 10%,rgba(6,182,212,.42),transparent 36%),radial-gradient(circle at 10% 90%,rgba(16,185,129,.28),transparent 38%),linear-gradient(135deg,#04121a,#082f3a 55%,#02090d)}
+body.theme-foret #bg{background:radial-gradient(circle at 80% 10%,rgba(34,197,94,.36),transparent 36%),radial-gradient(circle at 10% 90%,rgba(234,179,8,.22),transparent 38%),linear-gradient(135deg,#07130b,#12301d 55%,#040a06)}
+body.night #bg{filter:brightness(.45) saturate(.75)}
+#app{position:relative;width:100%;height:100%;display:flex}
+#rail{width:300px;flex:0 0 300px;padding:44px 28px;background:rgba(8,10,16,.58);border-right:1px solid rgba(255,255,255,.12)}
+.logo{font-size:44px;font-weight:900;letter-spacing:-1px}.logo span{color:#ff2636}
+.ver{font-size:19px;color:#aeb8c8;margin:6px 0 42px}
+.nav{display:block;width:100%;text-align:left;background:transparent;border:3px solid transparent;color:#dbe4f3;border-radius:20px;padding:19px 20px;font-size:28px;font-weight:700;margin-bottom:12px;cursor:pointer}
+.nav small{display:block;font-size:18px;color:#93a2b8;font-weight:400;margin-top:3px}
+.nav.active{background:rgba(255,255,255,.13);color:#fff}
+.foc{outline:none}
+.foc.focused,.nav.focused{border-color:#fff!important;box-shadow:0 0 0 5px rgba(255,38,54,.75),0 18px 44px rgba(0,0,0,.45);transform:scale(1.035);z-index:3}
+#main{flex:1;padding:48px 64px 40px;overflow:hidden}
+#top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:34px}
+h1{font-size:58px;letter-spacing:-1.5px}h2{font-size:36px;margin:26px 0 16px}
+.sub{color:#b7c2d4;font-size:25px;margin-top:8px;line-height:1.35;max-width:1050px}
+#clock{text-align:right}.time{font-size:58px;font-weight:800}.date,.weather{color:#c3cede;font-size:23px;margin-top:4px}
+.grid{display:flex;flex-wrap:wrap;margin:-11px}
+.tile{width:calc(25% - 22px);min-height:205px;margin:11px;border-radius:28px;border:3px solid rgba(255,255,255,.14);background:rgba(255,255,255,.10);color:#fff;padding:28px;text-align:left;cursor:pointer;position:relative;overflow:hidden}
+.tile:before{content:"";position:absolute;left:0;top:0;right:0;height:8px;background:var(--c,#ff2636)}
+.tile .ic{font-size:54px;font-weight:900;line-height:1;color:var(--c,#fff)}
+.tile b{display:block;font-size:32px;margin-top:20px}.tile span{display:block;color:#c6d0df;font-size:21px;line-height:1.3;margin-top:7px}
+.wide{width:calc(50% - 22px)}
+.panel{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);border-radius:28px;padding:30px;margin-bottom:22px}
+.panel p{color:#c9d4e4;line-height:1.45;font-size:25px}
+.btn{display:inline-block;background:#e50914;color:#fff;border:3px solid transparent;border-radius:18px;padding:17px 26px;font-size:25px;font-weight:800;margin:8px 10px 8px 0;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.13)}.btn.on{background:#fff;color:#111}
+.row{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.1);border-radius:20px;padding:18px 22px;margin-bottom:12px}
+.row b{font-size:27px}.row span{color:#b9c5d6;font-size:21px}
+.mini{background:rgba(255,255,255,.16);color:#fff;border:3px solid transparent;border-radius:14px;padding:12px 18px;font-size:23px;font-weight:800;margin-left:8px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:42px;transform:translateX(-50%);background:#fff;color:#111;border-radius:18px;padding:18px 28px;font-size:25px;font-weight:800;display:none;z-index:20;max-width:80%;text-align:center}
+#hint{position:fixed;right:64px;bottom:30px;color:#9fb0c5;font-size:20px}
+.keys{display:flex;flex-wrap:wrap;max-width:980px}.key{width:76px;height:68px;margin:5px;border-radius:16px;border:3px solid rgba(255,255,255,.14);background:rgba(255,255,255,.11);color:#fff;font-size:27px;font-weight:800;cursor:pointer}
+.query{font-size:42px;font-weight:800;background:rgba(0,0,0,.32);border-radius:20px;padding:20px 26px;min-height:92px;margin-bottom:20px}
+.qrbox{display:flex;align-items:center}.qrbox svg{width:300px;height:300px;border-radius:24px;background:#fff}
+.qrbox div{margin-left:36px}
+#remote{display:none;position:relative;height:100%;padding:28px;text-align:center}
+#remote h1{font-size:38px;margin-bottom:8px}#remote p{color:#b7c2d4;font-size:19px}
+.dpad{width:330px;margin:30px auto;display:flex;flex-wrap:wrap;justify-content:center}
+.dpad button{width:100px;height:100px;margin:5px;border-radius:28px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:34px;font-weight:900}
+.dpad .ok{background:#e50914;font-size:24px}
+.rrow button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:18px;padding:18px 24px;font-size:21px;font-weight:800;margin:6px}
+@media(max-width:1100px){#rail{width:230px;flex-basis:230px}.tile{width:calc(33.333% - 22px)}h1{font-size:44px}.time{font-size:42px}}
+</style></head><body>
+<div id="bg"></div>
+<div id="app">
+ <aside id="rail"><div class="logo">Lou<span>OS</span></div><div class="ver">TV · v1 · sans pub</div><div id="nav"></div></aside>
+ <main id="main"><div id="top"><div><h1 id="title">Accueil</h1><div class="sub" id="subtitle"></div></div>
+ <div id="clock"><div class="time" id="time">--:--</div><div class="date" id="date"></div><div class="weather" id="weather">Météo…</div></div></div>
+ <section id="content"></section></main>
+</div>
+<div id="remote"><h1>Télécommande LouOS</h1><p id="remoteState">Connexion…</p>
+ <div class="dpad"><button data-k="up" style="margin-left:110px;margin-right:110px">↑</button>
+ <button data-k="left">←</button><button data-k="ok" class="ok">OK</button><button data-k="right">→</button>
+ <button data-k="down" style="margin-left:110px;margin-right:110px">↓</button></div>
+ <div class="rrow"><button data-k="back">Retour</button><button data-k="home">Accueil</button></div></div>
+<div id="toast"></div><div id="hint">Flèches · OK · Retour</div>
+<script>
+"use strict";
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+ set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var APPS=[
+ {id:"youtube",name:"YouTube",desc:"Vidéos en plein écran",url:"https://www.youtube.com/tv",c:"#ff2636",ic:"▶"},
+ {id:"spotify",name:"Spotify",desc:"Musique et playlists",url:"https://open.spotify.com/",c:"#22c55e",ic:"♫"},
+ {id:"lecteur",name:"Lecteur Musique",desc:"Ton lecteur Spotify",url:"https://louskyfly.github.io/lecteur-musique/",c:"#f43f5e",ic:"♪"},
+ {id:"jeux",name:"Salle de jeux",desc:"Solo et multijoueurs",url:"https://louskyfly.github.io/salle-de-jeux/",c:"#8b5cf6",ic:"✦"},
+ {id:"navigateur",name:"Navigateur",desc:"Recherche web",url:"https://www.google.com/",c:"#38bdf8",ic:"◎"},
+ {id:"freebox",name:"Freebox OS",desc:"La vraie interface Freebox",url:"",c:"#f97316",ic:"F"},
+ {id:"nas",name:"Fichiers NAS",desc:"Films, photos, musique",url:"",c:"#eab308",ic:"▦"},
+ {id:"meteo",name:"Météo",desc:"Prévisions détaillées",url:"https://www.meteofrance.com/",c:"#06b6d4",ic:"☀"}];
+var S=store.get("louos-settings",{});
+S.theme=S.theme||"rouge";S.profile=S.profile||"Lou";S.night=!!S.night;
+S.freebox=S.freebox||"mafreebox.freebox.fr";S.nas=S.nas||"";
+S.order=S.order&&S.order.length?S.order:APPS.map(function(a){return a.id});
+APPS.forEach(function(a){if(S.order.indexOf(a.id)<0)S.order.push(a.id)});
+var recordings=store.get("louos-recordings",[]);
+var screen="accueil",query="",remoteCode=store.get("louos-remote-code","");
+if(!remoteCode){remoteCode=Math.random().toString(36).slice(2,8).toUpperCase();store.set("louos-remote-code",remoteCode)}
+var SECTIONS=[
+ ["accueil","Accueil","Heure, météo, raccourcis"],["tv","TV","Direct et guide"],
+ ["enregistrements","Enregistrements","Replay et à regarder"],["fichiers","Fichiers","NAS et Freebox"],
+ ["applications","Applications","Toutes tes applis"],["recherche","Recherche","Trouver vite"],
+ ["reglages","Réglages","Fond, profils, adresses"]];
+function save(){store.set("louos-settings",S)}
+function toast(t){var e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},4200)}
+function appById(id){for(var i=0;i<APPS.length;i++)if(APPS[i].id===id)return APPS[i];return null}
+function appUrl(a){
+ if(a.id==="freebox")return "http://"+S.freebox+"/";
+ if(a.id==="nas")return S.nas?("http://"+S.nas+"/"):"";
+ return a.url}
+function openApp(id){var a=appById(id),u=a&&appUrl(a);
+ if(!u){toast(id==="nas"?"Adresse du NAS à régler dans Réglages":"Adresse à régler dans Réglages");go("reglages");return}
+ toast("Ouverture de "+a.name+"…");setTimeout(function(){location.href=u},250)}
+function tile(a,wide){return '<button class="tile foc'+(wide?" wide":"")+'" style="--c:'+a.c+'" data-app="'+a.id+'"><div class="ic">'+a.ic+'</div><b>'+esc(a.name)+'</b><span>'+esc(a.desc)+'</span></button>'}
+function btn(label,act,cls){return '<button class="btn foc '+(cls||"")+'" data-act="'+act+'">'+label+'</button>'}
+function renderNav(){$("#nav").innerHTML=SECTIONS.map(function(s){
+ return '<button class="nav foc'+(screen===s[0]?" active":"")+'" data-go="'+s[0]+'">'+s[1]+'<small>'+s[2]+'</small></button>'}).join("")}
+function go(id){screen=id;render()}
+function render(){
+ document.body.className="theme-"+S.theme+(S.night?" night":"");
+ renderNav();
+ var sec=null;SECTIONS.forEach(function(s){if(s[0]===screen)sec=s});
+ $("#title").textContent=sec?sec[1]:"Accueil";
+ var c=$("#content"),sub=$("#subtitle");
+ if(screen==="accueil"){
+  sub.textContent="Bonjour "+S.profile+". Tout est là, sans pub.";
+  var first=S.order.slice(0,4).map(appById).filter(Boolean);
+  c.innerHTML='<div class="grid">'+first.map(function(a){return tile(a,true)}).join("")+'</div><h2>Continuer</h2><div class="grid">'
+   +'<button class="tile foc" style="--c:#ff2636" data-go="tv"><div class="ic">TV</div><b>Regarder la TV</b><span>Direct Freebox et guide</span></button>'
+   +'<button class="tile foc" style="--c:#eab308" data-go="fichiers"><div class="ic">▦</div><b>Mes fichiers</b><span>NAS et Freebox</span></button>'
+   +'<button class="tile foc" style="--c:#8b5cf6" data-go="applications"><div class="ic">✦</div><b>Applications</b><span>Toutes tes applis</span></button>'
+   +'<button class="tile foc" style="--c:#22c55e" data-act="remote"><div class="ic">⌁</div><b>Télécommande</b><span>Ton téléphone pilote la télé</span></button></div>';
+ }else if(screen==="tv"){
+  sub.textContent="Le direct viendra de ta Freebox, sur le réseau de la maison.";
+  c.innerHTML='<div class="panel"><h2 style="margin-top:0">Freebox locale</h2><p>Adresse actuelle : <b>'+esc(S.freebox)+'</b>. '
+   +'Les flux TV Freebox ne sont pas accessibles depuis une page hébergée sur Internet : il faut le branchement local chez ta mère, puis le guide et les chaînes arriveront ici. Aucune fausse chaîne n’est affichée.</p><br>'
+   +btn("Ouvrir Freebox OS","open-freebox")+btn("Tester la Freebox","test-freebox","ghost")+btn("Changer l’adresse","go-reglages","ghost")+'</div>'
+   +'<div class="panel"><h2 style="margin-top:0">Guide des programmes</h2><p>En attente du branchement Freebox local. Quand la Freebox répondra sur le réseau, le guide se remplira ici, heure par heure.</p></div>';
+ }else if(screen==="enregistrements"){
+  sub.textContent="Tes enregistrements, replay et titres à regarder.";
+  var list=recordings.length?recordings.map(function(r,i){
+    return '<div class="row"><div><b>'+esc(r)+'</b><br><span>À regarder</span></div><button class="mini foc" data-delrec="'+i+'">Retirer</button></div>'}).join("")
+   :'<div class="panel"><p>Aucun enregistrement pour l’instant. Quand le branchement Freebox local sera fait, les enregistrements de la Freebox apparaîtront ici. En attendant, tu peux noter un titre à regarder.</p></div>';
+  c.innerHTML=list+btn("Ajouter un titre à regarder","add-rec")+btn("Ouvrir Freebox OS","open-freebox","ghost");
+ }else if(screen==="fichiers"){
+  sub.textContent="Films, photos et musique de la maison.";
+  c.innerHTML='<div class="grid">'
+   +["Films","Séries","Photos","Musique","Documents","Téléchargements"].map(function(n,i){
+     return '<button class="tile foc" style="--c:'+["#ff2636","#8b5cf6","#38bdf8","#22c55e","#eab308","#f97316"][i]+'" data-act="open-nas"><div class="ic">▦</div><b>'+n+'</b><span>'+(S.nas?esc(S.nas):"NAS à brancher dans Réglages")+'</span></button>'}).join("")
+   +'</div><div class="panel"><p>Le NAS de chez ton père n’est pas sur le réseau de chez ta mère : ici, on branchera le stockage local de chez elle, Freebox ou disque réseau. Adresse configurable dans Réglages, aucun mot de passe demandé ici.</p></div>';
+ }else if(screen==="applications"){
+  sub.textContent="L’ordre se change dans Réglages.";
+  c.innerHTML='<div class="grid">'+S.order.map(appById).filter(Boolean).map(function(a){return tile(a)}).join("")+'</div>';
+ }else if(screen==="recherche"){
+  sub.textContent="Écris avec les flèches, ou cherche directement sur YouTube et le web.";
+  var q=query.toLowerCase();
+  var res=APPS.filter(function(a){return !q||a.name.toLowerCase().indexOf(q)>=0});
+  var keys="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("");
+  c.innerHTML='<div class="query">'+esc(query||"Rechercher…")+'</div><div class="keys">'
+   +keys.map(function(k){return '<button class="key foc" data-key="'+k+'">'+k+'</button>'}).join("")
+   +'<button class="key foc" data-key=" " style="width:170px">Espace</button><button class="key foc" data-key="del" style="width:130px">Effacer</button></div>'
+   +'<div style="margin-top:18px">'+btn("Chercher sur YouTube","search-yt")+btn("Chercher sur le web","search-web","ghost")+'</div>'
+   +(res.length?'<h2>Applications</h2><div class="grid">'+res.map(function(a){return tile(a)}).join("")+'</div>':"");
+ }else if(screen==="reglages"){
+  sub.textContent="Tout reste sur cette télé, aucun compte.";
+  c.innerHTML='<div class="panel"><h2 style="margin-top:0">Fond d’écran</h2>'
+   +[["rouge","Rouge"],["violet","Violet"],["ocean","Océan"],["foret","Forêt"]].map(function(t){
+     return '<button class="btn foc '+(S.theme===t[0]?"on":"ghost")+'" data-theme="'+t[0]+'">'+t[1]+'</button>'}).join("")
+   +'<h2>Profil</h2>'+["Lou","Famille","Invité"].map(function(p){
+     return '<button class="btn foc '+(S.profile===p?"on":"ghost")+'" data-profile="'+p+'">'+p+'</button>'}).join("")
+   +'<h2>Mode nuit</h2><button class="btn foc '+(S.night?"on":"ghost")+'" data-act="night">'+(S.night?"Activé":"Désactivé")+'</button></div>'
+   +'<div class="panel"><h2 style="margin-top:0">Adresses locales</h2>'
+   +'<div class="row"><div><b>Freebox</b><br><span>'+esc(S.freebox)+'</span></div><div>'
+   +'<button class="mini foc" data-freebox="mafreebox.freebox.fr">mafreebox</button><button class="mini foc" data-freebox="192.168.1.254">192.168.1.254</button><button class="mini foc" data-freebox="192.168.0.254">192.168.0.254</button></div></div>'
+   +'<div class="row"><div><b>NAS / stockage</b><br><span>'+esc(S.nas||"non réglé")+'</span></div><button class="mini foc" data-act="set-nas">Régler</button></div></div>'
+   +'<div class="panel"><h2 style="margin-top:0">Ordre des applications</h2>'
+   +S.order.map(appById).filter(Boolean).map(function(a,i){
+     return '<div class="row"><b>'+esc(a.name)+'</b><div><button class="mini foc" data-up="'+i+'">↑</button><button class="mini foc" data-down="'+i+'">↓</button></div></div>'}).join("")
+   +'</div>';
+ }
+ bind();focusFirst();
+}
+function bind(){
+ var els=document.querySelectorAll("[data-go],[data-app],[data-act],[data-theme],[data-profile],[data-key],[data-freebox],[data-up],[data-down],[data-delrec]");
+ Array.prototype.forEach.call(els,function(el){el.onclick=function(){activate(el)}});
+}
+function activate(el){
+ if(el.getAttribute("data-go"))return go(el.getAttribute("data-go"));
+ if(el.getAttribute("data-app"))return openApp(el.getAttribute("data-app"));
+ if(el.getAttribute("data-theme")){S.theme=el.getAttribute("data-theme");save();return render()}
+ if(el.getAttribute("data-profile")){S.profile=el.getAttribute("data-profile");save();return render()}
+ if(el.getAttribute("data-freebox")){S.freebox=el.getAttribute("data-freebox");save();toast("Freebox : "+S.freebox);return render()}
+ if(el.getAttribute("data-key")!==null){var k=el.getAttribute("data-key");
+   query=k==="del"?query.slice(0,-1):query+k;render();return}
+ if(el.getAttribute("data-up")!==null){moveApp(+el.getAttribute("data-up"),-1);return}
+ if(el.getAttribute("data-down")!==null){moveApp(+el.getAttribute("data-down"),1);return}
+ if(el.getAttribute("data-delrec")!==null){recordings.splice(+el.getAttribute("data-delrec"),1);
+   store.set("louos-recordings",recordings);return render()}
+ var act=el.getAttribute("data-act");
+ if(act==="night"){S.night=!S.night;save();render()}
+ else if(act==="open-freebox")openApp("freebox");
+ else if(act==="open-nas")openApp("nas");
+ else if(act==="go-reglages")go("reglages");
+ else if(act==="test-freebox")testFreebox();
+ else if(act==="add-rec"){var t=window.prompt?prompt("Titre à regarder :",""):"";
+   if(t){recordings.push(t);store.set("louos-recordings",recordings);render()}}
+ else if(act==="set-nas"){var v=window.prompt?prompt("Adresse du NAS, par exemple 192.168.1.50 :",""):"";
+   if(v){S.nas=v.replace(/^https?:\/\//,"").replace(/\/.*$/,"");save();render()}}
+ else if(act==="search-yt")location.href="https://www.youtube.com/results?search_query="+encodeURIComponent(query);
+ else if(act==="search-web")location.href="https://www.google.com/search?q="+encodeURIComponent(query);
+ else if(act==="remote")showRemote();
+}
+function moveApp(i,d){var j=i+d;if(j<0||j>=S.order.length)return;
+ var t=S.order[i];S.order[i]=S.order[j];S.order[j]=t;save();render()}
+function testFreebox(){
+ toast("Test de "+S.freebox+"…");
+ var done=false;setTimeout(function(){if(!done)toast("Pas de réponse claire : vérifie que la Freebox est sur ce réseau")},5000);
+ try{fetch("http://"+S.freebox+"/api_version",{mode:"no-cors"}).then(function(){
+   done=true;toast("La Freebox répond sur le réseau. Branchement local à terminer.")})
+  .catch(function(){done=true;toast("Freebox injoignable depuis cette page pour l’instant")})}
+ catch(e){done=true;toast("Test impossible dans ce navigateur")}}
+/* Navigation télécommande : géométrie, flèches, OK, retour */
+var focused=null;
+function focusables(){return Array.prototype.slice.call(document.querySelectorAll("#app .foc")).filter(function(e){return e.offsetParent!==null})}
+function setFocus(el){if(focused)focused.classList.remove("focused");focused=el;
+ if(el){el.classList.add("focused");try{el.focus()}catch(e){}}}
+function focusFirst(){var els=focusables();
+ var first=null;els.forEach(function(e){if(!first&&e.getAttribute("data-go")===screen)first=e});
+ var content=document.querySelectorAll("#content .foc");
+ setFocus(content.length?content[0]:(first||els[0]))}
+function move(dir){
+ var els=focusables();if(!focused||els.indexOf(focused)<0)return focusFirst();
+ var r=focused.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,bestScore=1e18;
+ els.forEach(function(e){if(e===focused)return;var q=e.getBoundingClientRect();
+  var x=q.left+q.width/2,y=q.top+q.height/2,dx=x-cx,dy=y-cy;
+  var ok=dir==="left"?dx<-8:dir==="right"?dx>8:dir==="up"?dy<-8:dy>8;if(!ok)return;
+  var primary=(dir==="left"||dir==="right")?Math.abs(dx):Math.abs(dy);
+  var secondary=(dir==="left"||dir==="right")?Math.abs(dy):Math.abs(dx);
+  var score=primary+secondary*2.2;if(score<bestScore){bestScore=score;best=e}});
+ if(best)setFocus(best)}
+function handleKey(name){
+ if(name==="left"||name==="right"||name==="up"||name==="down")move(name);
+ else if(name==="ok"){if(focused)activate(focused)}
+ else if(name==="back"){if(screen!=="accueil")go("accueil")}
+ else if(name==="home")go("accueil")}
+document.addEventListener("keydown",function(e){
+ var k=e.keyCode||e.which,name=null;
+ if(k===37)name="left";else if(k===39)name="right";else if(k===38)name="up";
+ else if(k===40)name="down";else if(k===13)name="ok";
+ else if(k===10009||k===461||k===27||k===8)name="back";
+ else if(k===36)name="home";
+ if(name){e.preventDefault();handleKey(name)}});
+try{if(window.webapis&&webapis.tvinputdevice){
+ ["MediaPlayPause","MediaPlay","MediaPause"].forEach(function(n){
+  try{webapis.tvinputdevice.registerKey(n)}catch(e){}})}}catch(e){}
+/* Horloge et météo réelle, Montpellier par défaut */
+function tick(){var d=new Date();
+ $("#time").textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+ $("#date").textContent=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}
+tick();setInterval(tick,15000);
+function weather(){
+ var url="https://api.open-meteo.com/v1/forecast?latitude=43.61&longitude=3.88&current=temperature_2m,weather_code&timezone=Europe%2FParis";
+ function show(j){try{var c=j.current,t=Math.round(c.temperature_2m);
+  var w={0:"Soleil",1:"Éclaircies",2:"Nuageux",3:"Couvert",45:"Brouillard",51:"Bruine",61:"Pluie",71:"Neige",80:"Averses",95:"Orage"}[c.weather_code]||"Météo";
+  $("#weather").textContent="Montpellier · "+t+" °C · "+w}catch(e){$("#weather").textContent="Météo indisponible"}}
+ if(window.fetch)fetch(url).then(function(r){return r.json()}).then(show).catch(function(){$("#weather").textContent="Météo indisponible"});
+ else{$("#weather").textContent="Météo indisponible"}}
+weather();
+/* Télécommande téléphone par QR, relais MQTT public gratuit */
+function loadScript(src,cb){var s=document.createElement("script");s.src=src;
+ s.onload=cb;s.onerror=cb;document.head.appendChild(s)}
+function mqttConnect(code,onMsg,onState){
+ var urls=["https://unpkg.com/mqtt@5/dist/mqtt.min.js","https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"];
+ (function tryLoad(i){if(window.mqtt)return start();
+   if(i>=urls.length){onState("Relais injoignable");return}
+   loadScript(urls[i],function(){tryLoad(i+1)})})(0);
+ function start(){
+  var client=mqtt.connect("wss://broker.emqx.io:8084/mqtt",{clientId:"louos-"+code+"-"+Math.random().toString(36).slice(2,8),clean:true});
+  client.on("connect",function(){client.subscribe("louos-tv/"+code);onState("Connecté")});
+  client.on("message",function(topic,payload){onMsg(payload.toString())});
+  client.on("error",function(){onState("Erreur de connexion")});
+  return client}}
+function showRemote(){
+ var url=location.origin+location.pathname+"?remote="+remoteCode;
+ screen="accueil";render();
+ $("#subtitle").textContent="Scanne avec ton téléphone, il devient télécommande.";
+ var qr="";try{qr=qrSvg(url).svg}catch(e){}
+ $("#content").innerHTML='<div class="panel qrbox">'+qr+'<div><h2 style="margin-top:0">Télécommande téléphone</h2>'
+  +'<p>Code : <b>'+remoteCode+'</b><br>'+esc(url)+'</p><p id="remoteTvState">En attente du téléphone…</p></div></div>';
+ bind();focusFirst();
+ mqttConnect(remoteCode,function(msg){
+   if(msg==="ping"){$("#remoteTvState").textContent="Téléphone connecté. Pilote avec les flèches.";return}
+   handleKey(msg)},function(st){var e=$("#remoteTvState");if(e)e.textContent=st})}
+var params={};location.search.replace(/[?&]([^=&]+)=([^&]*)/g,function(m,k,v){params[k]=decodeURIComponent(v)});
+if(params.remote){
+ $("#app").style.display="none";$("#hint").style.display="none";$("#remote").style.display="block";
+ var client=null;
+ mqttConnect(params.remote,function(){},function(st){$("#remoteState").textContent=st+" · code "+params.remote});
+ /* reconnexion simple : le client est recréé par mqttConnect, on garde la référence via publication différée */
+ var pub=function(k){try{
+   if(!client&&window.mqtt){client=mqtt.connect("wss://broker.emqx.io:8084/mqtt",{clientId:"louos-r-"+Math.random().toString(36).slice(2,8)});
+     client.on("connect",function(){client.publish("louos-tv/"+params.remote,"ping")})}
+   if(client)client.publish("louos-tv/"+params.remote,k)}catch(e){}};
+ Array.prototype.forEach.call(document.querySelectorAll("#remote [data-k]"),function(b){
+   b.onclick=function(){pub(b.getAttribute("data-k"));if(navigator.vibrate)navigator.vibrate(20)}});
+}else{
+ render();
+ /* écoute télécommande dès l’ouverture, sans QR affiché */
+ mqttConnect(remoteCode,function(msg){if(msg!=="ping")handleKey(msg)},function(){});
+}
+</script>
+<script>
+function qrSvg(text){
+  const EC=[[26,10,1,16,0,0],[44,16,1,28,0,0],[70,26,1,44,0,0],[100,18,2,32,0,0],
+    [134,24,2,43,0,0],[172,16,4,27,0,0],[196,18,4,31,0,0],[242,22,2,38,2,39],
+    [292,22,3,36,2,37],[346,26,4,43,1,44]];
+  const ALIGN=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  const bytes=[...new TextEncoder().encode(text)];
+  let ver=0,info=null;
+  for(let v=1;v<=10;v++){const e=EC[v-1],data=e[2]*e[3]+e[4]*e[5];
+    if(4+(v<10?8:16)+bytes.length*8<=data*8){ver=v;info=e;break}}
+  if(!ver)throw new Error("Lien trop long pour le QR.");
+  const bits=[];const put=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>i)&1)};
+  put(0b0100,4);put(bytes.length,ver<10?8:16);bytes.forEach(b=>put(b,8));
+  const dataTotal=info[2]*info[3]+info[4]*info[5];
+  put(0,Math.min(4,dataTotal*8-bits.length));
+  while(bits.length%8)bits.push(0);
+  for(let pad=0xec;bits.length<dataTotal*8;pad^=0xec^0x11)put(pad,8);
+  const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];data.push(b)}
+  /* Reed-Solomon sur GF(256), polynôme primitif 0x11d */
+  const EXP=new Array(512),LOG=new Array(256);
+  for(let i=0,x=1;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&0x100)x^=0x11d}
+  for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  const gen=n=>{let p=[1];for(let i=0;i<n;i++){const q=new Array(p.length+1).fill(0);
+    p.forEach((c,j)=>{q[j]^=mul(c,EXP[i]);q[j+1]^=c});p=q}return p};
+  const ecFor=(block,n)=>{const g=gen(n),res=new Array(n).fill(0);
+    for(const b of block){const f=b^res.shift();res.push(0);
+      for(let i=0;i<n;i++)res[i]^=mul(g[n-1-i],f)}return res};
+  const blocks=[];let off=0;
+  [[info[2],info[3]],[info[4],info[5]]].forEach(([count,len])=>{
+    for(let i=0;i<count;i++){const d=data.slice(off,off+len);off+=len;
+      blocks.push({d,e:ecFor(d,info[1])})}});
+  const final=[];const maxD=Math.max(...blocks.map(b=>b.d.length));
+  for(let i=0;i<maxD;i++)blocks.forEach(b=>{if(i<b.d.length)final.push(b.d[i])});
+  for(let i=0;i<info[1];i++)blocks.forEach(b=>final.push(b.e[i]));
+  const stream=[];
+  final.forEach(b=>{for(let i=7;i>=0;i--)stream.push((b>>i)&1)});
+  const rem=[0,7,7,7,7,7,0,0,0,0][ver-1];for(let i=0;i<rem;i++)stream.push(0);
+  const size=17+4*ver,mod=Array.from({length:size},()=>new Array(size).fill(null));
+  const set=(x,y,v)=>{if(x>=0&&y>=0&&x<size&&y<size)mod[y][x]=v};
+  const finder=(x0,y0)=>{for(let y=-1;y<8;y++)for(let x=-1;x<8;x++)
+    set(x0+x,y0+y,(x>=0&&x<7&&(y===0||y===6))||(y>=0&&y<7&&(x===0||x===6))||(x>=2&&x<=4&&y>=2&&y<=4))};
+  finder(0,0);finder(size-7,0);finder(0,size-7);
+  for(let i=8;i<size-8;i++){set(i,6,i%2===0);set(6,i,i%2===0)}
+  const centers=ALIGN[ver-1];
+  centers.forEach(cy=>centers.forEach(cx=>{
+    if((cx<9&&cy<9)||(cx>size-10&&cy<9)||(cx<9&&cy>size-10))return;
+    for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)
+      set(cx+x,cy+y,Math.max(Math.abs(x),Math.abs(y))!==1)}));
+  set(8,size-8,true); /* module sombre */
+  /* zones format (remplies après les données) et version */
+  for(let i=0;i<9;i++){if(mod[8][i]===null)mod[8][i]=false;if(mod[i][8]===null)mod[i][8]=false}
+  for(let i=0;i<8;i++){mod[8][size-1-i]=false;mod[size-1-i][8]=false}
+  if(ver>=7){let v=ver;for(let i=0;i<12;i++)v=(v<<1)^(((v>>11)&1)?0x1f25:0);
+    const vbits=(ver<<12)|(v&0xfff);
+    for(let i=0;i<18;i++){const bit=((vbits>>i)&1)===1;
+      mod[Math.floor(i/3)][size-11+i%3]=bit;mod[size-11+i%3][Math.floor(i/3)]=bit}}
+  const MASK=2;
+  const maskBit=(x,y)=>x%3===0;
+  let idx=0,up=true;
+  for(let x=size-1;x>0;x-=2){
+    if(x===6)x--;
+    for(let n=0;n<size;n++){
+      const y=up?size-1-n:n;
+      for(const dx of [0,-1]){
+        const xx=x+dx;
+        if(mod[y][xx]===null){
+          let bit=idx<stream.length?stream[idx++]:0;
+          if(maskBit(xx,y))bit^=1;
+          mod[y][xx]=bit===1;
+        }
+      }
+    }
+    up=!up;
+  }
+  /* informations de format : correction M = 00, masque 2 */
+  let fmt=(0<<3)|MASK,remFmt=fmt;
+  for(let i=0;i<10;i++)remFmt=(remFmt<<1)^(((remFmt>>9)&1)?0x537:0);
+  fmt=((fmt<<10)|(remFmt&0x3ff))^0x5412;
+  const fbit=i=>((fmt>>(14-i))&1)===1; /* bit de poids fort en premier, sinon aucun scanner ne lit le masque */
+  for(let i=0;i<15;i++){
+    if(i<6)mod[8][i]=fbit(i);else if(i<8)mod[8][i+1]=fbit(i);else mod[8][size-15+i]=fbit(i);
+    if(i<8)mod[size-1-i][8]=fbit(i);else if(i<9)mod[15-i][8]=fbit(i);else mod[14-i][8]=fbit(i);
+  }
+  mod[size-8][8]=true;
+  const quiet=4,total=size+quiet*2;let path="";
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++)
+    if(mod[y][x])path+=`M${x+quiet} ${y+quiet}h1v1h-1z`;
+  return {svg:`<svg viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" role="img" aria-label="QR code de la session" xmlns="http://www.w3.org/2000/svg"><rect width="${total}" height="${total}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`,
+    modules:mod,version:ver,url:text};
+}
+</script>
+</body></html>
