@@ -134,10 +134,26 @@ body[data-screen="accueil"] #hint{display:none}
  #hint{display:none}
  .nav{padding:9px 12px}
 }
+
+/* Inspiré de CleanFrame (MIT) : cadre photo, veille, nom qui suit la sélection */
+body.inset{background:#0b0e12}
+body.inset #bg{left:clamp(18px,2.2vw,42px);right:clamp(18px,2.2vw,42px);top:clamp(18px,3vh,34px);bottom:clamp(18px,3vh,34px);border-radius:18px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 90px rgba(0,0,0,.55)}
+body.inset #shade{left:clamp(18px,2.2vw,42px);right:clamp(18px,2.2vw,42px);top:clamp(18px,3vh,34px);bottom:clamp(18px,3vh,34px);border-radius:18px}
+body.idle #topbar,body.idle #dock,body.idle #main,body.idle #hint{opacity:0;pointer-events:none;transition:opacity 1.2s}
+#topbar,#dock,#main{transition:opacity 1.2s}
+body.idle #bg{filter:brightness(.72) saturate(.92)}
+body.idle.night #bg{filter:brightness(.32) saturate(.75)}
+.approw .tile b{opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s}
+.approw .tile.focused b{opacity:1;transform:none}
+.preview{height:220px;border-radius:20px;background-size:cover;background-position:center;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.25);margin-bottom:18px}
+.preview .pv-clock{position:absolute;right:22px;top:16px;font-size:34px;font-weight:300;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.preview .pv-dock{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:8px}
+.preview .pv-dock i{width:42px;height:42px;border-radius:12px;display:block;border:1px solid rgba(255,255,255,.4)}
+.preview.inset{margin:0 28px 18px;box-shadow:0 0 0 14px #0b0e12}
 </style></head><body>
 <div id="bg"></div><div id="shade"></div>
 <div id="app">
- <header id="topbar"><div><div class="logo">Lou<span>OS</span></div><div class="ver">TV · v2 · sans pub</div></div>
+ <header id="topbar"><div><div class="logo">Lou<span>OS</span></div><div class="ver">TV · v3 · sans pub</div></div>
  <div id="clock"><div class="time" id="time">--:--</div><div class="date" id="date"></div><div class="weather" id="weather">Météo…</div></div></header>
  <main id="main"><div id="head"><h1 id="title">Accueil</h1><div class="sub" id="subtitle"></div></div>
  <section id="content"></section></main>
@@ -165,7 +181,7 @@ var APPS=[
  {id:"nas",name:"Fichiers NAS",desc:"Films, photos, musique",url:"",c:"#eab308",ic:"▦"},
  {id:"meteo",name:"Météo",desc:"Prévisions détaillées",url:"https://www.meteofrance.com/",c:"#06b6d4",ic:"☀"}];
 var S=store.get("louos-settings",{});
-if(["aube","lac","foret","mer"].indexOf(S.theme)<0)S.theme="aube";S.profile=S.profile||"Lou";S.night=!!S.night;
+if(["aube","lac","foret","mer"].indexOf(S.theme)<0)S.theme="aube";S.profile=S.profile||"Lou";S.night=!!S.night;S.inset=S.inset!==false;S.idle=S.idle===undefined?60:S.idle;S.inputs=S.inputs||["Freebox","Console","PC"];
 S.freebox=S.freebox||"mafreebox.freebox.fr";S.nas=S.nas||"";
 S.order=S.order&&S.order.length?S.order:APPS.map(function(a){return a.id});
 APPS.forEach(function(a){if(S.order.indexOf(a.id)<0)S.order.push(a.id)});
@@ -176,7 +192,7 @@ var SECTIONS=[
  ["accueil","Accueil","Heure, météo, raccourcis"],["tv","TV","Direct et guide"],
  ["enregistrements","Enregistrements","Replay et à regarder"],["fichiers","Fichiers","NAS et Freebox"],
  ["applications","Applications","Toutes tes applis"],["recherche","Recherche","Trouver vite"],
- ["reglages","Réglages","Fond, profils, adresses"]];
+ ["sources","Sources","HDMI et appareils"],["reglages","Réglages","Fond, profils, adresses"]];
 function save(){store.set("louos-settings",S)}
 function toast(t){var e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none"},4200)}
 function appById(id){for(var i=0;i<APPS.length;i++)if(APPS[i].id===id)return APPS[i];return null}
@@ -191,9 +207,9 @@ function tile(a,wide){return '<button class="tile foc'+(wide?" wide":"")+'" styl
 function btn(label,act,cls){return '<button class="btn foc '+(cls||"")+'" data-act="'+act+'">'+label+'</button>'}
 function renderNav(){$("#dock").innerHTML=SECTIONS.map(function(s){
  return '<button class="nav foc'+(screen===s[0]?" active":"")+'" data-go="'+s[0]+'">'+s[1]+'<small>'+s[2]+'</small></button>'}).join("")}
-function go(id){screen=id;render()}
+function go(id){screen=id;render();armIdle()}
 function render(){
- document.body.className="theme-"+S.theme+(S.night?" night":"");
+ document.body.className="theme-"+S.theme+(S.night?" night":"")+(S.inset?" inset":"")+(document.body.classList.contains("idle")?" idle":"");
  document.body.setAttribute("data-screen",screen);
  renderNav();
  var sec=null;SECTIONS.forEach(function(s){if(s[0]===screen)sec=s});
@@ -235,19 +251,29 @@ function render(){
    +'<button class="key foc" data-key=" " style="width:170px">Espace</button><button class="key foc" data-key="del" style="width:130px">Effacer</button></div>'
    +'<div style="margin-top:18px">'+btn("Chercher sur YouTube","search-yt")+btn("Chercher sur le web","search-web","ghost")+'</div>'
    +(res.length?'<h2>Applications</h2><div class="grid">'+res.map(function(a){return tile(a)}).join("")+'</div>':"");
+ }else if(screen==="sources"){
+  sub.textContent="Tes appareils branchés en HDMI.";
+  c.innerHTML=S.inputs.map(function(n,i){
+    return '<div class="row"><div><b>HDMI '+(i+1)+'</b><br><span>'+esc(n)+'</span></div><button class="mini foc" data-input="'+i+'">Renommer</button></div>'}).join("")
+   +'<div class="panel"><p>Depuis le navigateur, LouOS ne peut pas basculer la télé sur un HDMI : Samsung réserve ça aux apps natives. Quand LouOS sera installé en natif Tizen, ces sources pourront s’ouvrir d’un OK. En attendant, renomme-les ici, le nom reste sur la télé.</p></div>';
  }else if(screen==="reglages"){
   sub.textContent="Tout reste sur cette télé, aucun compte.";
   var fonds=[["aube","Aube sur le lac","https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg/500px-Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg"],
    ["lac","Lac de montagne","https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg/500px-Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg"],
    ["foret","Forêt dans la brume","https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Forest_mist_%28Unsplash%29.jpg/500px-Forest_mist_%28Unsplash%29.jpg"],
    ["mer","Coucher de soleil","https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Sunset_In_Key_West_Florida_United_States_Seascape_Photography_%28193289517%29.jpeg/500px-Sunset_In_Key_West_Florida_United_States_Seascape_Photography_%28193289517%29.jpeg"]];
-  c.innerHTML='<div class="panel"><h2 style="margin-top:0">Fond d’écran</h2>'
+  var bgUrl={aube:fonds[0][2],lac:fonds[1][2],foret:fonds[2][2],mer:fonds[3][2]}[S.theme];
+  c.innerHTML='<div class="preview'+(S.inset?" inset":"")+'" style="background-image:url(&quot;'+bgUrl+'&quot;)"><div class="pv-clock">'+esc($("#time").textContent)+'</div><div class="pv-dock">'+S.order.slice(0,6).map(appById).filter(Boolean).map(function(a){return '<i style="background:'+a.c+'"></i>'}).join("")+'</div></div>'
+   +'<div class="panel"><h2 style="margin-top:0">Fond d’écran</h2>'
    +fonds.map(function(t){
      return '<button class="wall foc '+(S.theme===t[0]?"on":"")+'" data-theme="'+t[0]+'" style="background-image:url(&quot;'+t[2]+'&quot;)"><b>'+t[1]+'</b></button>'}).join("")
    +'<div class="credit">Photos libres Wikimedia Commons : Bonnie Moreland, Ales Krivec, Chris Barbalis, Giuseppe Milo (CC BY 3.0).</div>' 
    +'<h2>Profil</h2>'+["Lou","Famille","Invité"].map(function(p){
      return '<button class="btn foc '+(S.profile===p?"on":"ghost")+'" data-profile="'+p+'">'+p+'</button>'}).join("")
-   +'<h2>Mode nuit</h2><button class="btn foc '+(S.night?"on":"ghost")+'" data-act="night">'+(S.night?"Activé":"Désactivé")+'</button></div>'
+   +'<h2>Mode nuit</h2><button class="btn foc '+(S.night?"on":"ghost")+'" data-act="night">'+(S.night?"Activé":"Désactivé")+'</button>'
+   +'<h2>Cadre photo</h2><button class="btn foc '+(S.inset?"on":"ghost")+'" data-act="inset">'+(S.inset?"Cadre activé":"Plein écran")+'</button>'
+   +'<h2>Veille photo</h2>'+[[20,"20 s"],[60,"1 min"],[300,"5 min"],[0,"Jamais"]].map(function(o){return '<button class="btn foc '+(S.idle===o[0]?"on":"ghost")+'" data-idle="'+o[0]+'">'+o[1]+'</button>'}).join("")
+   +'<div class="credit">Après ce délai sur l’accueil, les contrôles disparaissent et la photo s’assombrit doucement. Une touche réveille. Idées de veille et de cadre inspirées de CleanFrame (licence MIT, github.com/nthnclrk/CleanFrame), code réécrit pour LouOS.</div></div>'
    +'<div class="panel"><h2 style="margin-top:0">Adresses locales</h2>'
    +'<div class="row"><div><b>Freebox</b><br><span>'+esc(S.freebox)+'</span></div><div>'
    +'<button class="mini foc" data-freebox="mafreebox.freebox.fr">mafreebox</button><button class="mini foc" data-freebox="192.168.1.254">192.168.1.254</button><button class="mini foc" data-freebox="192.168.0.254">192.168.0.254</button></div></div>'
@@ -260,7 +286,7 @@ function render(){
  bind();focusFirst();
 }
 function bind(){
- var els=document.querySelectorAll("[data-go],[data-app],[data-act],[data-theme],[data-profile],[data-key],[data-freebox],[data-up],[data-down],[data-delrec]");
+ var els=document.querySelectorAll("[data-go],[data-app],[data-act],[data-theme],[data-profile],[data-key],[data-freebox],[data-up],[data-down],[data-delrec],[data-idle],[data-input]");
  Array.prototype.forEach.call(els,function(el){el.onclick=function(){activate(el)}});
 }
 function activate(el){
@@ -273,10 +299,13 @@ function activate(el){
    query=k==="del"?query.slice(0,-1):query+k;render();return}
  if(el.getAttribute("data-up")!==null){moveApp(+el.getAttribute("data-up"),-1);return}
  if(el.getAttribute("data-down")!==null){moveApp(+el.getAttribute("data-down"),1);return}
+ if(el.getAttribute("data-input")!==null){var ii=+el.getAttribute("data-input");var nv=window.prompt?prompt("Nom de l’appareil sur HDMI "+(ii+1)+" :",""):"";if(nv){S.inputs[ii]=nv;save()}return render()}
+ if(el.getAttribute("data-idle")!==null){S.idle=+el.getAttribute("data-idle");save();armIdle();return render()}
  if(el.getAttribute("data-delrec")!==null){recordings.splice(+el.getAttribute("data-delrec"),1);
    store.set("louos-recordings",recordings);return render()}
  var act=el.getAttribute("data-act");
- if(act==="night"){S.night=!S.night;save();render()}
+ if(act==="inset"){S.inset=!S.inset;save();render()}
+ else if(act==="night"){S.night=!S.night;save();render()}
  else if(act==="open-freebox")openApp("freebox");
  else if(act==="open-nas")openApp("nas");
  else if(act==="go-reglages")go("reglages");
@@ -318,7 +347,13 @@ function move(dir){
   var secondary=(dir==="left"||dir==="right")?Math.abs(dy):Math.abs(dx);
   var score=primary+secondary*2.2;if(score<bestScore){bestScore=score;best=e}});
  if(best)setFocus(best)}
+var idleTimer=null;
+function armIdle(){clearTimeout(idleTimer);document.body.classList.remove("idle");
+ if(!S.idle||screen!=="accueil"||(typeof params!=="undefined"&&params.remote))return;
+ idleTimer=setTimeout(function(){if(screen==="accueil")document.body.classList.add("idle")},S.idle*1000)}
 function handleKey(name){
+ if(document.body.classList.contains("idle")){armIdle();return}
+ armIdle();
  if(name==="left"||name==="right"||name==="up"||name==="down")move(name);
  else if(name==="ok"){if(focused)activate(focused)}
  else if(name==="back"){if(screen!=="accueil")go("accueil")}
@@ -384,7 +419,7 @@ if(params.remote){
  Array.prototype.forEach.call(document.querySelectorAll("#remote [data-k]"),function(b){
    b.onclick=function(){pub(b.getAttribute("data-k"));if(navigator.vibrate)navigator.vibrate(20)}});
 }else{
- render();
+ render();armIdle();
  /* écoute télécommande dès l’ouverture, sans QR affiché */
  mqttConnect(remoteCode,function(msg){if(msg!=="ping")handleKey(msg)},function(){});
 }
