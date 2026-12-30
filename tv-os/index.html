@@ -237,10 +237,10 @@ function render(){
    +(res.length?'<h2>Applications</h2><div class="grid">'+res.map(function(a){return tile(a)}).join("")+'</div>':"");
  }else if(screen==="reglages"){
   sub.textContent="Tout reste sur cette télé, aucun compte.";
-  var fonds=[["aube","Aube sur le lac","https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg/640px-Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg"],
-   ["lac","Lac de montagne","https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg/640px-Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg"],
-   ["foret","Forêt dans la brume","https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Forest_mist_%28Unsplash%29.jpg/640px-Forest_mist_%28Unsplash%29.jpg"],
-   ["mer","Coucher de soleil","https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Sunset_In_Key_West_Florida_United_States_Seascape_Photography_%28193289517%29.jpeg/640px-Sunset_In_Key_West_Florida_United_States_Seascape_Photography_%28193289517%29.jpeg"]];
+  var fonds=[["aube","Aube sur le lac","https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg/500px-Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg"],
+   ["lac","Lac de montagne","https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg/500px-Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg"],
+   ["foret","Forêt dans la brume","https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Forest_mist_%28Unsplash%29.jpg/500px-Forest_mist_%28Unsplash%29.jpg"],
+   ["mer","Coucher de soleil","https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Sunset_In_Key_West_Florida_United_States_Seascape_Photography_%28193289517%29.jpeg/500px-Sunset_In_Key_West_Florida_United_States_Seascape_Photography_%28193289517%29.jpeg"]];
   c.innerHTML='<div class="panel"><h2 style="margin-top:0">Fond d’écran</h2>'
    +fonds.map(function(t){
      return '<button class="wall foc '+(S.theme===t[0]?"on":"")+'" data-theme="'+t[0]+'" style="background-image:url(&quot;'+t[2]+'&quot;)"><b>'+t[1]+'</b></button>'}).join("")
