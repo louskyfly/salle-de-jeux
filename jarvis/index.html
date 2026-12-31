@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Jarvis"><meta name="theme-color" content="#05070d">
-<title>Jarvis vocal</title>
+<title>Jarvis vocal</title><script src="https://js.puter.com/v2/"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100dvh;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;color:#fff;background:radial-gradient(900px 600px at 50% -10%,#1d3a6e,transparent),radial-gradient(700px 500px at 90% 110%,#3b1d5e,transparent),#05070d;display:flex;flex-direction:column;align-items:center;padding:max(22px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
@@ -89,8 +89,21 @@ function repondre(brut){
  else if(/qui es.tu|ton nom/.test(s))r="Je suis Jarvis, ton assistant. Version prototype, mais je fais déjà de vraies choses.";
  else{const expr=s.replace(/combien (font|fait|vaut)/g,'').replace(/plus/g,'+').replace(/moins/g,'-').replace(/fois|multiplie par/g,'*').replace(/divise par/g,'/').replace(/,/g,'.').trim();
   if(/^[\d\s+\-*/().]+$/.test(expr)&&/\d/.test(expr)&&/[+\-*/]/.test(expr)){try{const v=Function('"use strict";return('+expr+')')();r="Ça fait "+(Math.round(v*100)/100)+"."}catch(e){r=aide}}
-  else r="Je n'ai pas encore cette commande. "+aide}
+  else{cerveau(brut);return}}
  parler(r);journal(brut,r)}
+let conv=JSON.parse(localStorage.getItem('jarvis-conv')||'[]');
+async function cerveau(brut){
+ etat.textContent="Jarvis réfléchit…";rep.textContent="…";
+ const systeme="Tu es Jarvis, l'assistant vocal personnel de lou, lycéen en seconde à Montpellier, délégué de sa classe, qui code des applis et jeux, fait du full-contact et aime les parcs d'attractions, le drone et la photo. Tu parles français, direct, naturel, avec de l'humour léger, jamais de saluts niais ni d'emojis en rafale. Réponses courtes à voix haute : 1 à 3 phrases sauf si lou demande un détail. Tu peux discuter de tout, aider aux devoirs étape par étape, donner ton vrai avis et critiquer quand ça ne va pas. Tes commandes locales : heure, météo, minuteur, ouvrir musique/Vista/jeux/Photo Clean/Capsule/Dojo/YouTube/Spotify/Instagram, notes, calcul. Si lou demande une de ces actions, dis-lui de la formuler simplement, par exemple « ouvre ma musique ». Ne prétends jamais avoir fait une action que tu n'as pas faite.";
+ conv.push({role:'user',content:brut});conv=conv.slice(-20);
+ try{
+  const res=await puter.ai.chat([{role:'system',content:systeme},...conv],{model:'gpt-5.4-nano'});
+  let t=(res&&res.message&&res.message.content)||(res&&res.text)||String(res||'');
+  if(Array.isArray(t))t=t.map(x=>x.text||'').join('');
+  t=t.trim()||"Je n'ai pas de réponse là, réessaie.";
+  conv.push({role:'assistant',content:t});localStorage.setItem('jarvis-conv',JSON.stringify(conv.slice(-20)));
+  etat.textContent="Touche l'orbe et parle";parler(t);journal(brut,t);
+ }catch(e){etat.textContent="Cerveau IA injoignable";parler("Mon cerveau IA est injoignable pour le moment. Les commandes locales marchent toujours : heure, météo, minuteur, ouvre ma musique.");journal(brut,"(IA injoignable)")}}
 const Reco=window.SpeechRecognition||window.webkitSpeechRecognition;
 orbe.onclick=()=>{
  if(!Reco){etat.textContent="Reconnaissance vocale non dispo ici : écris ta demande ci-dessous.";$('texte').focus();return}
@@ -114,7 +127,7 @@ $('veille').onclick=()=>{veilleOn=!veilleOn;$('veille').textContent='Écoute « 
  if(veilleOn)boucleVeille();else if(recVeille)try{recVeille.stop()}catch(e){}};
 $('stopvoix').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}};
 $('form').onsubmit=e=>{e.preventDefault();const t=$('texte').value.trim();if(t){repondre(t);$('texte').value=''}};
-['Quelle heure est-il ?','Météo','Minuteur 5 minutes','Ouvre ma musique','Ouvre Vista','Note acheter du pain','Mes notes','Pile ou face','Raconte une blague','Aide'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>repondre(c);$('chips').appendChild(b)});
+['Quelle heure est-il ?','Météo','Minuteur 5 minutes','Ouvre ma musique','Ouvre Vista','Note acheter du pain','Mes notes','Pile ou face','Raconte une blague','Aide','Explique-moi les trous noirs simplement'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>repondre(c);$('chips').appendChild(b)});
 if(!Reco)etat.textContent="Voix non dispo dans ce navigateur : écris, je répondrai à voix haute.";
 speechSynthesis&&speechSynthesis.getVoices();
 </script></body></html>
