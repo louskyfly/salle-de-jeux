@@ -74,6 +74,8 @@ function repondre(brut){
  else if(/capsule/.test(s))r=ouvrir('capsule');
  else if(/dojo|karate/.test(s))r=ouvrir('dojo');
  else if(/instagram|insta\b/.test(s))r=ouvrir('instagram');
+ else if(/\bcalme\b|chill|tranquille|coder/.test(s)){parler("Ambiance calme : playlist tranquille pour coder et chill.");setTimeout(()=>location.href='https://louskyfly.github.io/lecteur-musique/?ambiance=calme',700);r="Ambiance calme"}
+ else if(/techno|energique|energie|bourrin/.test(s)){parler("Ambiance techno : musique énergique, ça part.");setTimeout(()=>location.href='https://louskyfly.github.io/lecteur-musique/?ambiance=techno',700);r="Ambiance techno"}
  else if(/musique|lecteur/.test(s))r=ouvrir('musique');
  else if(/vista|television|tele\b/.test(s))r=ouvrir('vista');
  else if(/salle de jeux|jeux|jouer/.test(s))r=ouvrir('jeux');
@@ -127,7 +129,7 @@ $('veille').onclick=()=>{veilleOn=!veilleOn;$('veille').textContent='Écoute « 
  if(veilleOn)boucleVeille();else if(recVeille)try{recVeille.stop()}catch(e){}};
 $('stopvoix').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}};
 $('form').onsubmit=e=>{e.preventDefault();const t=$('texte').value.trim();if(t){repondre(t);$('texte').value=''}};
-['Quelle heure est-il ?','Météo','Minuteur 5 minutes','Ouvre ma musique','Ouvre Vista','Note acheter du pain','Mes notes','Pile ou face','Raconte une blague','Aide','Explique-moi les trous noirs simplement'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>repondre(c);$('chips').appendChild(b)});
+['Quelle heure est-il ?','Météo','Minuteur 5 minutes','Ouvre ma musique','Calme','Techno','Ouvre Vista','Note acheter du pain','Mes notes','Pile ou face','Raconte une blague','Aide','Explique-moi les trous noirs simplement'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>repondre(c);$('chips').appendChild(b)});
 if(!Reco)etat.textContent="Voix non dispo dans ce navigateur : écris, je répondrai à voix haute.";
 speechSynthesis&&speechSynthesis.getVoices();
 </script></body></html>
