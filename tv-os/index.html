@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LouOS TV</title>
+<title>Vista</title>
 <link rel="icon" href="icon.svg">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -632,7 +632,7 @@ body.idle #lock{opacity:.92}
 #sidefoot{display:none}
 #menupill{padding:12px 22px;border-radius:999px}
 
-/* v11 : icônes officielles App Store 256px + heure derrière le premier plan (Depth Effect) */
+/* v12 : Vista, icônes officielles App Store 256px + heure derrière le premier plan (Depth Effect) */
 #fg{position:fixed;left:0;top:0;right:0;bottom:0;z-index:3;pointer-events:none;background-size:cover;background-position:center 42%;background-repeat:no-repeat;display:none}
 body.theme-lac[data-screen="accueil"] #fg{display:block;background-image:url("https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg/1920px-Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg");
  clip-path:polygon(0 26.5%,10% 28.5%,20% 33%,32% 37%,44% 39.5%,56% 39%,68% 35.5%,80% 30%,90% 26.5%,100% 24%,100% 100%,0 100%)}
@@ -647,12 +647,12 @@ body.theme-lac[data-screen="accueil"] #fg{display:block;background-image:url("ht
  <aside id="sidebar">
   <div id="clock"><div class="profile"><span class="avatar">L</span><div><b id="profileName">Lou</b><div class="weather" id="weather">Météo…</div></div></div><div class="clockr"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div></div>
   <nav id="dock"></nav>
-  <div id="sidefoot"><div class="logo">Lou<span>OS</span></div><div class="ver">TV · v11 · liquid glass · sans pub</div></div>
+  <div id="sidefoot"><div class="logo">Vista</div><div class="ver">v12 · liquid glass · sans pub</div></div>
  </aside>
  <div id="lock"><div class="ldate" id="lockDate"></div><div class="ltime" id="lockTime">--:--</div><div class="lweather" id="lockWeather"></div></div><main id="main"><div id="toprow"><button class="searchpill foc" data-go="recherche"><span id="searchIc"></span>Rechercher un film, une appli…</button><div class="topclock"><b id="topTime">--:--</b><span id="topDate"></span></div></div><div id="head"><h1 id="title">Accueil</h1><div class="sub" id="subtitle"></div></div>
  <section id="content"></section></main>
 </div>
-<div id="remote"><h1>Télécommande LouOS</h1><p id="remoteState">Connexion…</p>
+<div id="remote"><h1>Télécommande Vista</h1><p id="remoteState">Connexion…</p>
  <div class="dpad"><button data-k="up" style="margin-left:110px;margin-right:110px">↑</button>
  <button data-k="left">←</button><button data-k="ok" class="ok">OK</button><button data-k="right">→</button>
  <button data-k="down" style="margin-left:110px;margin-right:110px">↓</button></div>
@@ -766,7 +766,7 @@ function renderRail(){
      return railItem(null,a.id,a.ic,a.c,a.c2||a.c,esc(a.name),false)}).join("")
   +railItem("applications",null,"apps","#9d7bff","#5e35b1","Toutes les applis",screen==="applications")
   +railItem("reglages",null,"settings","#8e9bb0","#4a5568","Réglages",screen==="reglages")
-  +'<div class="railfoot"><b>LouOS</b><br><span id="railWeather">Météo…</span></div>';
+  +'<div class="railfoot"><b>Vista</b><br><span id="railWeather">Météo…</span></div>';
  $("#rail").innerHTML=h;bind();
  var rt=$("#railTime");if(rt)rt.textContent=$("#time").textContent;
  var rw=$("#railWeather"),w=$("#weather");if(rw&&w)rw.textContent=w.textContent}
@@ -838,7 +838,7 @@ function render(){
   sub.textContent="Tes appareils branchés en HDMI.";
   c.innerHTML=S.inputs.map(function(n,i){
     return '<div class="row"><div><b>HDMI '+(i+1)+'</b><br><span>'+esc(n)+'</span></div><button class="mini foc" data-input="'+i+'">Renommer</button></div>'}).join("")
-   +'<div class="panel"><p>Depuis le navigateur, LouOS ne peut pas basculer la télé sur un HDMI : Samsung réserve ça aux apps natives. Quand LouOS sera installé en natif Tizen, ces sources pourront s’ouvrir d’un OK. En attendant, renomme-les ici, le nom reste sur la télé.</p></div>';
+   +'<div class="panel"><p>Depuis le navigateur, Vista ne peut pas basculer la télé sur un HDMI : Samsung réserve ça aux apps natives. Quand Vista sera installé en natif Tizen, ces sources pourront s’ouvrir d’un OK. En attendant, renomme-les ici, le nom reste sur la télé.</p></div>';
  }else if(screen==="reglages"){
   sub.textContent="Tout reste sur cette télé, aucun compte.";
   var fonds=[["aube","Aube sur le lac","https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg/500px-Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg"],
@@ -902,8 +902,8 @@ function activate(el){
  else if(act==="remote")showRemote();
  else if(act==="cc-settings")go("reglages");
  else if(act==="cc-sources")go("sources");
- else if(act==="cc-wifi")toast(navigator.onLine?"Wi-Fi connecté. Le réglage du réseau se fait dans les paramètres Samsung, LouOS ne peut pas le changer depuis le navigateur.":"Hors ligne : vérifie le Wi-Fi dans les paramètres Samsung.");
- else if(act==="cc-audio")toast("Audio : sortie de la télé. Le choix de l’enceinte se fait dans les paramètres Samsung, LouOS ne peut pas le changer depuis le navigateur.");
+ else if(act==="cc-wifi")toast(navigator.onLine?"Wi-Fi connecté. Le réglage du réseau se fait dans les paramètres Samsung, Vista ne peut pas le changer depuis le navigateur.":"Hors ligne : vérifie le Wi-Fi dans les paramètres Samsung.");
+ else if(act==="cc-audio")toast("Audio : sortie de la télé. Le choix de l’enceinte se fait dans les paramètres Samsung, Vista ne peut pas le changer depuis le navigateur.");
  else if(act==="cc-dnd"){S.dnd=!S.dnd;save();render();reopen(act)}
  else if(act==="cc-timer"){var steps=[20,60,300,0];S.idle=steps[(steps.indexOf(S.idle)+1)%steps.length];save();render();reopen(act);toast("Veille photo : "+(S.idle?S.idle+" s":"jamais"))}
  else if(act==="cc-profile"){var ps=["Lou","Famille","Invité"];S.profile=ps[(ps.indexOf(S.profile)+1)%ps.length];save();render();reopen(act)}

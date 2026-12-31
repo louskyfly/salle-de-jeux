@@ -1,9 +1,11 @@
-# LouOS TV — installation native sur la Samsung chez ta mère
+# Vista — installation native sur la Samsung chez ta mère
 
-Objectif : allumer la télé, LouOS s'ouvre tout seul, sans pub.
+Objectif : allumer la télé, Vista s'ouvre tout seul, sans pub.
 Une étape à la fois. Ne mets aucun mot de passe dans le chat : les mots de
 passe se tapent uniquement sur la télé ou sur ton PC, dans les fenêtres
 Samsung officielles.
+
+Version préparée : Vista v12, grande heure, dock icônes officielles, centre de contrôle iPad.
 
 Test immédiat, sans rien installer : ouvre le navigateur de la télé et va sur
 https://louskyfly.github.io/salle-de-jeux/tv-os/
@@ -68,15 +70,15 @@ Dans un terminal du PC, dans le dossier du projet :
 sdb connect <adresse-IP-de-la-télé>:26101
 tizen package -t wgt -s <nom-de-ton-profil-certificat> -- ./tizen
 tizen install-permit -s <adresse-IP-de-la-télé>:26101
-tizen install -n LouOS.wgt -s <adresse-IP-de-la-télé>:26101
+tizen install -n Vista.wgt -s <adresse-IP-de-la-télé>:26101
 ```
 
 Si le fichier .wgt généré a un autre nom, renomme-le sans espaces avant
-d'installer. L'app **LouOS TV** apparaît ensuite dans Apps sur la télé.
+d'installer. L'app **Vista** apparaît ensuite dans Apps sur la télé.
 
 ## Étape 7 — Démarrage automatique à l'allumage
 
-1. Ouvre LouOS TV une fois depuis Apps, laisse l'accueil s'afficher.
+1. Ouvre Vista une fois depuis Apps, laisse l'accueil s'afficher.
 2. Réglages de la télé, selon l'année :
    - récentes : Tous les réglages → Général et confidentialité →
      Options de l'écran de démarrage ;
@@ -85,10 +87,10 @@ d'installer. L'app **LouOS TV** apparaît ensuite dans Apps sur la télé.
 3. Active **Autorun Last App** (lancer automatiquement la dernière app).
 4. Désactive **Start with Smart Hub Home** et **Autorun Samsung TV Plus**
    si ces options existent, sinon Samsung repasse devant.
-5. Éteins et rallume la télé : LouOS doit s'ouvrir tout seul.
+5. Éteins et rallume la télé : Vista doit s'ouvrir tout seul.
 
 Limite honnête : selon le modèle, Samsung peut ne pas relancer toutes les
-apps automatiquement. Si ça ne tient pas, plan B : LouOS en premier dans
+apps automatiquement. Si ça ne tient pas, plan B : Vista en premier dans
 la barre d'apps, un seul appui sur OK après l'allumage.
 
 ## Étape 8 — Refermer proprement

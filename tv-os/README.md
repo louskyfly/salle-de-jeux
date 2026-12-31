@@ -1,4 +1,4 @@
-# LouOS TV
+# Vista
 
 Interface TV style Freebox OS pour la Samsung chez la mère de lou :
 légère, sans pub, navigation télécommande flèches + OK + Retour.
