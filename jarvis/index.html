@@ -76,6 +76,12 @@ function repondre(brut){
  else if(/instagram|insta\b/.test(s))r=ouvrir('instagram');
  else if(/\bcalme\b|chill|tranquille|coder/.test(s)){parler("Ambiance calme : playlist tranquille pour coder et chill.");setTimeout(()=>location.href='https://louskyfly.github.io/lecteur-musique/?ambiance=calme',700);r="Ambiance calme"}
  else if(/techno|energique|energie|bourrin/.test(s)){parler("Ambiance techno : musique énergique, ça part.");setTimeout(()=>location.href='https://louskyfly.github.io/lecteur-musique/?ambiance=techno',700);r="Ambiance techno"}
+ else if(/focus|concentration|devoirs/.test(s)){parler("Ambiance focus.");setTimeout(()=>location.href='https://louskyfly.github.io/lecteur-musique/?ambiance=focus',700);r="Ambiance focus"}
+ else if(/sport|motivation/.test(s)){parler("Ambiance sport, motivation max.");setTimeout(()=>location.href='https://louskyfly.github.io/lecteur-musique/?ambiance=sport',700);r="Ambiance sport"}
+ else if(/soiree|fete|ambiancer/.test(s)){parler("Ambiance soirée.");setTimeout(()=>location.href='https://louskyfly.github.io/lecteur-musique/?ambiance=soiree',700);r="Ambiance soirée"}
+ else if(/nostalgie|classique/.test(s)){parler("Ambiance nostalgie.");setTimeout(()=>location.href='https://louskyfly.github.io/lecteur-musique/?ambiance=nostalgie',700);r="Ambiance nostalgie"}
+ else if(/detente|dormir|nuit/.test(s)){parler("Ambiance détente du soir.");setTimeout(()=>location.href='https://louskyfly.github.io/lecteur-musique/?ambiance=detente',700);r="Ambiance détente"}
+ else if(/decouverte|nouveaute/.test(s)){parler("Ambiance découverte.");setTimeout(()=>location.href='https://louskyfly.github.io/lecteur-musique/?ambiance=decouverte',700);r="Ambiance découverte"}
  else if(/musique|lecteur/.test(s))r=ouvrir('musique');
  else if(/vista|television|tele\b/.test(s))r=ouvrir('vista');
  else if(/salle de jeux|jeux|jouer/.test(s))r=ouvrir('jeux');
