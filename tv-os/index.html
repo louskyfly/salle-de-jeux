@@ -570,17 +570,86 @@ body[data-screen="accueil"] #main{justify-content:flex-end}
 .nav.focused{background:linear-gradient(180deg,#fff,rgba(255,255,255,.9));color:#111}
 @media(max-width:1100px){#rail{width:280px}#main{left:322px}.atvwrap{flex-basis:250px}}
 @media(max-width:820px){#rail{display:none}#main{left:0;padding-left:34px}}
+
+/* ===== v10 nuit : référence Apple de lou =====
+ Grande heure centre façon écran verrouillé, dock vraies icônes,
+ Centre de contrôle iPad haut droite. */
+#rail,#toprow{display:none!important}
+#main{left:0;right:0;top:0;bottom:0;padding:0}
+body[data-screen="accueil"] #content{overflow:visible;padding:0}
+#lock{position:absolute;left:0;right:0;top:7.5vh;text-align:center;z-index:2;pointer-events:none;text-shadow:0 3px 18px rgba(0,0,0,.72),0 10px 44px rgba(0,0,0,.5)}
+#lock .ldate{font-size:clamp(24px,2vw,38px);font-weight:600;letter-spacing:-.3px}
+#lock .ltime{font-size:clamp(150px,17vw,330px);line-height:.92;font-weight:650;letter-spacing:-.045em;
+ color:rgba(255,235,225,.92);mix-blend-mode:screen}
+#lock .lweather{font-size:clamp(19px,1.5vw,29px);font-weight:550;opacity:.92;margin-top:8px}
+body:not([data-screen="accueil"]) #lock{display:none}
+body.idle #lock{opacity:.92}
+#continue{position:absolute;left:50%;transform:translateX(-50%);bottom:19vh;z-index:3;display:flex;gap:18px}
+.cont{width:clamp(330px,25vw,480px);height:clamp(92px,11vh,122px);border-radius:26px;border:1px solid rgba(255,255,255,.28);
+ background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(20,20,24,.34));color:#fff;font-family:inherit;text-align:left;
+ display:flex;align-items:center;gap:18px;padding:18px 22px;cursor:pointer;
+ -webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 26px 60px rgba(0,0,0,.42);transition:transform .25s cubic-bezier(.2,1.25,.3,1)}
+.cont img{width:64px;height:64px;border-radius:15px;object-fit:cover;background:#111}
+.cont b{font-size:25px;display:block}.cont span{font-size:19px;opacity:.78}
+.cont.focused{transform:scale(1.045);box-shadow:0 0 0 4px #fff,0 34px 76px rgba(0,0,0,.55)}
+.atvdots{display:none}
+.atvrow{position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(34px,5vh,58px);
+ display:flex;gap:clamp(16px,1.4vw,28px);padding:24px 32px 18px;border-radius:38px;
+ background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.10) 55%,rgba(15,15,18,.28));
+ border:1px solid rgba(255,255,255,.42);
+ -webkit-backdrop-filter:blur(34px) saturate(1.7);backdrop-filter:blur(34px) saturate(1.7);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.18),0 34px 90px rgba(0,0,0,.5)}
+.atvwrap{flex:0 0 auto;text-align:center}
+.atvcard{width:clamp(92px,6.4vw,124px);height:clamp(92px,6.4vw,124px);aspect-ratio:auto;border-radius:28px;
+ padding:0;overflow:hidden;background:#151515;display:flex;align-items:center;justify-content:center}
+.atvcard img{width:100%;height:100%;object-fit:cover;display:block}
+.atvcard .word{display:none}
+.atvwrap>b{font-size:18px;margin-top:10px;font-weight:600;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.atvwrap>span{display:none}
+.atvcard.focused{transform:scale(1.16) translateY(-10px)}
+/* Centre de contrôle iPad */
+#sidebar{width:clamp(540px,32vw,620px);padding:18px;border-radius:44px;
+ background:linear-gradient(165deg,rgba(58,58,64,.72),rgba(22,22,26,.78));
+ -webkit-backdrop-filter:blur(42px) saturate(1.65);backdrop-filter:blur(42px) saturate(1.65);
+ border:1px solid rgba(255,255,255,.34);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 42px 110px rgba(0,0,0,.58)}
+#clock{display:none}
+#musiccard{display:flex;align-items:center;gap:20px;padding:18px 20px;border-radius:32px;margin-bottom:18px;
+ background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22)}
+#musiccard img{width:104px;height:104px;border-radius:20px;object-fit:cover;background:#222}
+#musiccard b{font-size:27px}#musiccard span{display:block;font-size:20px;opacity:.72;margin-top:5px}
+#musiccard .mctl{margin-left:auto;font-size:34px;letter-spacing:18px;white-space:nowrap}
+#dock{grid-template-columns:repeat(4,1fr);gap:16px}
+.nav,.nav:nth-child(-n+5),.nav:nth-child(n+6){grid-column:auto;grid-row:auto;width:112px;height:112px;border-radius:50%;
+ padding:0;justify-content:center;justify-self:center;flex-direction:column;gap:6px;
+ background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);color:#fff}
+.nav .nic,.nav:nth-child(1) .nic,.nav:nth-child(n+6) .nic{width:54px;height:54px;margin:0;background:transparent;border:0;box-shadow:none;color:#fff}
+.nav .nlab,.nav:nth-child(n+6) .nlab{display:block;font-size:15px;font-weight:600;text-align:center;line-height:1.05}
+.nav .nlab small{display:none}
+.nav.active{background:#fff;color:#111}.nav.active .nic{color:#0a84ff}
+.nav.focused{background:#fff;color:#111;transform:scale(1.08)}
+#sidefoot{display:none}
+#menupill{padding:12px 22px;border-radius:999px}
+
+/* v11 : icônes officielles App Store 256px + heure derrière le premier plan (Depth Effect) */
+#fg{position:fixed;left:0;top:0;right:0;bottom:0;z-index:3;pointer-events:none;background-size:cover;background-position:center 42%;background-repeat:no-repeat;display:none}
+body.theme-lac[data-screen="accueil"] #fg{display:block;background-image:url("https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg/1920px-Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg");
+ clip-path:polygon(0 26.5%,10% 28.5%,20% 33%,32% 37%,44% 39.5%,56% 39%,68% 35.5%,80% 30%,90% 26.5%,100% 24%,100% 100%,0 100%)}
+#main{z-index:4}#sidebar,#menupill{z-index:20}
+.atvcard{border-radius:26px;box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,255,255,.22)}
+@media(max-width:1100px){#continue{display:none}.atvcard{width:84px;height:84px}#lock .ltime{font-size:150px}}
 </style></head><body>
-<div id="bg"></div><div id="shade"></div>
+<div id="bg"></div><div id="shade"></div><div id="fg" aria-hidden="true"></div>
 <div id="app">
  <aside id="rail"></aside>
  <button id="menupill" aria-label="Ouvrir le centre de contrôle"><span id="pillTime">--:--</span><span id="pillIc"></span><small>Menu ↑</small></button>
  <aside id="sidebar">
   <div id="clock"><div class="profile"><span class="avatar">L</span><div><b id="profileName">Lou</b><div class="weather" id="weather">Météo…</div></div></div><div class="clockr"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div></div>
   <nav id="dock"></nav>
-  <div id="sidefoot"><div class="logo">Lou<span>OS</span></div><div class="ver">TV · v9 · liquid glass · sans pub</div></div>
+  <div id="sidefoot"><div class="logo">Lou<span>OS</span></div><div class="ver">TV · v11 · liquid glass · sans pub</div></div>
  </aside>
- <main id="main"><div id="toprow"><button class="searchpill foc" data-go="recherche"><span id="searchIc"></span>Rechercher un film, une appli…</button><div class="topclock"><b id="topTime">--:--</b><span id="topDate"></span></div></div><div id="head"><h1 id="title">Accueil</h1><div class="sub" id="subtitle"></div></div>
+ <div id="lock"><div class="ldate" id="lockDate"></div><div class="ltime" id="lockTime">--:--</div><div class="lweather" id="lockWeather"></div></div><main id="main"><div id="toprow"><button class="searchpill foc" data-go="recherche"><span id="searchIc"></span>Rechercher un film, une appli…</button><div class="topclock"><b id="topTime">--:--</b><span id="topDate"></span></div></div><div id="head"><h1 id="title">Accueil</h1><div class="sub" id="subtitle"></div></div>
  <section id="content"></section></main>
 </div>
 <div id="remote"><h1>Télécommande LouOS</h1><p id="remoteState">Connexion…</p>
@@ -596,17 +665,21 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 var APPS=[
- {id:"netflix",name:"Netflix",desc:"Films et séries",url:"https://www.netflix.com/",c:"#e50914",c2:"#7a0008",ic:"netflix"},
- {id:"youtube",name:"YouTube",desc:"Vidéos en plein écran",url:"https://www.youtube.com/tv",c:"#ff4b4b",c2:"#d90429",ic:"youtube"},
- {id:"spotify",name:"Spotify",desc:"Musique et playlists",url:"https://open.spotify.com/",c:"#2ee06f",c2:"#0f9d58",ic:"spotify"},
- {id:"lecteur",name:"Lecteur Musique",desc:"Ton lecteur Spotify",url:"https://louskyfly.github.io/lecteur-musique/",c:"#ff5e7a",c2:"#c2185b",ic:"music"},
+ {id:"netflix",name:"Netflix",desc:"Films et séries",url:"https://www.netflix.com/",c:"#e50914",c2:"#7a0008",ic:"netflix",img:"https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e0/ae/ba/e0aebafc-ce8d-c03a-24e2-4170b869db28/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/256x256bb.jpg"},
+ {id:"youtube",name:"YouTube",desc:"Vidéos en plein écran",url:"https://www.youtube.com/tv",c:"#ff4b4b",c2:"#d90429",ic:"youtube",img:"https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cf/ba/d3/cfbad38b-4063-8c53-7905-955799cb51fa/logo_youtube_2024_q4_color-0-0-1x_U007emarketing-0-0-0-7-0-0-0-85-220.png/256x256bb.jpg"},
+ {id:"disney",name:"Disney+",desc:"Films et séries",url:"https://www.disneyplus.com/",c:"#0c2a6b",c2:"#06163d",ic:"film",img:"https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0f/82/9c/0f829cae-8083-b346-c954-33ccde053237/AppIcon-0-0-1x_U007emarketing-0-8-0-0-0-85-220.png/256x256bb.jpg"},
+ {id:"appletv",name:"Apple TV",desc:"Films et séries",url:"https://tv.apple.com/",c:"#111",c2:"#000",ic:"tv",img:"https://www.google.com/s2/favicons?domain=tv.apple.com&sz=256"},
+ {id:"prime",name:"Prime Video",desc:"Films et séries",url:"https://www.primevideo.com/",c:"#00a8e1",c2:"#005f7f",ic:"film",img:"https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/59/0a/6d/590a6d18-0257-618a-2ef8-cf4e30ae57fc/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg"},
+ {id:"canal",name:"Canal+",desc:"Films, séries, sport",url:"https://www.canalplus.com/",c:"#000",c2:"#222",ic:"tv",img:"https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a1/5c/6f/a15c6f6a-a950-b622-4898-d7673f380a85/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg"},
+ {id:"spotify",name:"Spotify",desc:"Musique et playlists",url:"https://open.spotify.com/",c:"#2ee06f",c2:"#0f9d58",ic:"spotify",img:"https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b6/7e/e9/b67ee97c-2d08-5e8d-b010-730e05436421/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg"},
+ {id:"lecteur",name:"Lecteur Musique",desc:"Ton lecteur Spotify",url:"https://louskyfly.github.io/lecteur-musique/",c:"#ff5e7a",c2:"#c2185b",ic:"music",img:"https://louskyfly.github.io/lecteur-musique/apple-touch-icon.png"},
  {id:"jeux",name:"Salle de jeux",desc:"Solo et multijoueurs",url:"https://louskyfly.github.io/salle-de-jeux/",c:"#9d7bff",c2:"#5e35b1",ic:"games"},
  {id:"navigateur",name:"Navigateur",desc:"Recherche web",url:"https://www.google.com/",c:"#4fc3f7",c2:"#1565c0",ic:"compass"},
  {id:"freebox",name:"Freebox OS",desc:"La vraie interface Freebox",url:"",c:"#ffb74d",c2:"#e65100",ic:"freebox"},
  {id:"nas",name:"Fichiers NAS",desc:"Films, photos, musique",url:"",c:"#ffd54f",c2:"#f9a825",ic:"nas"},
  {id:"meteo",name:"Météo",desc:"Prévisions détaillées",url:"https://www.meteofrance.com/",c:"#4dd0e1",c2:"#0277bd",ic:"weather"}];
 var S=store.get("louos-settings",{});
-if(["aube","lac","foret","mer"].indexOf(S.theme)<0)S.theme="aube";S.profile=S.profile||"Lou";S.night=!!S.night;if(S.v4!==1){S.inset=false;S.v4=1}S.inset=!!S.inset;S.idle=S.idle===undefined?60:S.idle;S.inputs=S.inputs||["Freebox","Console","PC"];
+if(["aube","lac","foret","mer"].indexOf(S.theme)<0)S.theme="lac";if(S.v11!==1){S.v11=1;S.theme="lac"}S.profile=S.profile||"Lou";S.night=!!S.night;if(S.v4!==1){S.inset=false;S.v4=1}S.inset=!!S.inset;S.idle=S.idle===undefined?60:S.idle;S.inputs=S.inputs||["Freebox","Console","PC"];
 S.freebox=S.freebox||"mafreebox.freebox.fr";S.nas=S.nas||"";S.dnd=!!S.dnd;
 S.order=S.order&&S.order.length?S.order:APPS.map(function(a){return a.id});
 if(S.v8!==1){S.v8=1;S.order=S.order.filter(function(id){return id!=="netflix"&&id!=="jeux"&&id!=="nas"});S.order.unshift("netflix");S.order.push("jeux","nas")}
@@ -675,7 +748,7 @@ function ccTiles(){
   ["cc-settings","settings","#8e9bb0","#4a5568","Réglages","Fond, profils",screen==="reglages"],
   ["cc-sources","hdmi","#ffb74d","#e65100","Sources","HDMI",screen==="sources"],
   ["cc-profile","home","#ff5e7a","#c2183f","Profil",S.profile,false]]}
-function renderNav(){$("#dock").innerHTML=ccTiles().map(function(s){
+function renderNav(){var mc=$("#musiccard");if(!mc){mc=document.createElement("div");mc.id="musiccard";mc.innerHTML='<img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b6/7e/e9/b67ee97c-2d08-5e8d-b010-730e05436421/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg" alt="Spotify"><div><b>À l\'arrêt</b><span>Spotify · Lecteur Musique</span></div><div class="mctl">◀◀ ▶ ▶▶</div>';$("#sidebar").insertBefore(mc,$("#dock"))} $("#dock").innerHTML=ccTiles().map(function(s){
  return '<button class="nav foc'+(s[6]?" active":"")+'" style="--c:'+s[2]+';--c2:'+s[3]+'" data-act="'+s[0]+'"><span class="nic">'+icon(s[1])+'</span><span class="nlab">'+s[4]+'<small>'+esc(s[5])+'</small></span></button>'}).join("");
  bind()}
 
@@ -715,7 +788,7 @@ function render(){
    return '<button class="bigcard foc '+(cls||"")+'" style="--c:'+c+';--c2:'+c2+(style?";"+style:"")+'" data-go="'+goId+'"><span class="bic">'+icon(ic)+'</span><h3>'+title+'</h3><p>'+desc+'</p></button>'}
   function atv(goId,ic,c,c2,title,desc,img){
    return '<div class="atvwrap"><button class="atvcard foc" style="--c:'+c+';--c2:'+c2+(img?";background-image:linear-gradient(to top,rgba(6,10,16,.55),rgba(6,10,16,.05) 60%),url(&quot;"+img+"&quot;)":"")+'" data-go="'+goId+'"><span class="bic">'+icon(ic)+'</span></button><b>'+title+'</b><span>'+desc+'</span></div>'}
-  var homeApps=["netflix","youtube","spotify","lecteur","freebox","navigateur","meteo"].map(appById).filter(Boolean);
+  var homeApps=["netflix","youtube","disney","appletv","prime","canal","spotify","lecteur"].map(appById).filter(Boolean);
   var art={netflix:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Sunset_In_Key_West_Florida_United_States_Seascape_Photography_%28193289517%29.jpeg/800px-Sunset_In_Key_West_Florida_United_States_Seascape_Photography_%28193289517%29.jpeg",
    youtube:"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg/800px-Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg",
    spotify:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Forest_mist_%28Unsplash%29.jpg/800px-Forest_mist_%28Unsplash%29.jpg",
@@ -723,14 +796,12 @@ function render(){
    freebox:"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg/800px-Golden_sunrise_and_fog_Big_Lake%2C_Oregon_-_Flickr_-_Bonnie_Moreland_%28free_images%29.jpg",
    navigateur:"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg/800px-Clouds_mirrored_in_a_mountain_lake_%28Unsplash%29.jpg",
    meteo:"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Forest_mist_%28Unsplash%29.jpg/800px-Forest_mist_%28Unsplash%29.jpg"};
-  c.innerHTML='<div class="atvdots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+  c.innerHTML='<div id="continue"><button class="cont foc" data-app="netflix"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e0/ae/ba/e0aebafc-ce8d-c03a-24e2-4170b869db28/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/256x256bb.jpg" alt="Netflix"><span><b>Reprendre</b><span>Netflix</span></span></button><button class="cont foc" data-app="youtube"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cf/ba/d3/cfbad38b-4063-8c53-7905-955799cb51fa/logo_youtube_2024_q4_color-0-0-1x_U007emarketing-0-0-0-7-0-0-0-85-220.png/256x256bb.jpg" alt="YouTube"><span><b>Continuer</b><span>YouTube</span></span></button></div><div class="atvdots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
    +'<div class="atvrow">'
    +homeApps.map(function(a){
      return '<div class="atvwrap"><button class="atvcard foc" style="--c:'+a.c+';--c2:'+(a.c2||a.c)
       +';background-image:linear-gradient(to top,rgba(0,0,0,.58),rgba(0,0,0,.08) 62%),url(&quot;'+art[a.id]+'&quot;)" data-app="'+a.id+'">'
-      +'<span class="word">'+esc(a.name)+'</span></button><b>'+esc(a.name)+'</b><span>'+esc(a.desc)+'</span></div>'}).join("")
-   +atv("recherche","search","#2fd4c4","#00838f","Recherche","Trouver vite")
-   +atv("applications","apps","#9d7bff","#5e35b1","Toutes les applis","")
+      +(a.img?'<img src="'+a.img+'" alt="'+esc(a.name)+'">':'<span class="word">'+esc(a.name)+'</span>')+'</button><b>'+esc(a.name)+'</b><span>'+esc(a.desc)+'</span></div>'}).join("")
    +'</div>';
  }else if(screen==="tv"){
   sub.textContent="Le direct viendra de ta Freebox, sur le réseau de la maison.";
@@ -868,7 +939,7 @@ function setFocus(el){if(focused)focused.classList.remove("focused");focused=el;
  if(el){el.classList.add("focused");try{el.focus()}catch(e){}
   try{el.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}}
 function focusFirst(){
- if(screen==="accueil"){var home=document.querySelector('#rail [data-go="accueil"]');
+ if(screen==="accueil"){var home=document.querySelector('#content [data-app="netflix"].atvcard');
   if(home)return setFocus(home)}
  var content=document.querySelectorAll("#content .foc");
  setFocus(content.length?content[0]:focusables()[0])}
@@ -916,7 +987,7 @@ try{if(window.webapis&&webapis.tvinputdevice){
 /* Horloge et météo réelle, Montpellier par défaut */
 function tick(){var d=new Date();
  $("#time").textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);var pt=$("#pillTime");if(pt)pt.textContent=$("#time").textContent;
- var pn=$("#profileName");if(pn)pn.textContent=S.profile;var rt2=$("#railTime");if(rt2)rt2.textContent=$("#time").textContent;$("#date").textContent=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});var tt=$("#topTime");if(tt){tt.textContent=$("#time").textContent;$("#topDate").textContent=$("#date").textContent}}
+ var lt=$("#lockTime");if(lt)lt.textContent=$("#time").textContent;var ld=$("#lockDate");if(ld)ld.textContent=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});var pn=$("#profileName");if(pn)pn.textContent=S.profile;var rt2=$("#railTime");if(rt2)rt2.textContent=$("#time").textContent;$("#date").textContent=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});var tt=$("#topTime");if(tt){tt.textContent=$("#time").textContent;$("#topDate").textContent=$("#date").textContent}}
 tick();setInterval(tick,15000);var si=$("#searchIc");if(si)si.innerHTML=icon("search");
 var pi=$("#pillIc");if(pi)pi.innerHTML=icon("apps");
 var mp=$("#menupill");if(mp)mp.onclick=function(){armIdle();openMenu()};
@@ -925,7 +996,7 @@ function weather(){
  var url="https://api.open-meteo.com/v1/forecast?latitude=43.61&longitude=3.88&current=temperature_2m,weather_code&timezone=Europe%2FParis";
  function show(j){try{var c=j.current,t=Math.round(c.temperature_2m);
   var w={0:"Soleil",1:"Éclaircies",2:"Nuageux",3:"Couvert",45:"Brouillard",51:"Bruine",61:"Pluie",71:"Neige",80:"Averses",95:"Orage"}[c.weather_code]||"Météo";
-  var wt="Montpellier · "+t+" °C · "+w;$("#weather").textContent=wt;var rw2=$("#railWeather");if(rw2)rw2.textContent=wt}catch(e){$("#weather").textContent="Météo indisponible"}}
+  var wt="Montpellier · "+t+" °C · "+w;$("#weather").textContent=wt;var rw2=$("#railWeather");if(rw2)rw2.textContent=wt;var lw=$("#lockWeather");if(lw)lw.textContent=wt}catch(e){$("#weather").textContent="Météo indisponible"}}
  if(window.fetch)fetch(url).then(function(r){return r.json()}).then(show).catch(function(){$("#weather").textContent="Météo indisponible"});
  else{$("#weather").textContent="Météo indisponible"}}
 weather();
