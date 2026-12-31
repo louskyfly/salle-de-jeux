@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jarvis"><meta name="theme-color" content="#05070d">
+<title>Jarvis vocal</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;color:#fff;background:radial-gradient(900px 600px at 50% -10%,#1d3a6e,transparent),radial-gradient(700px 500px at 90% 110%,#3b1d5e,transparent),#05070d;display:flex;flex-direction:column;align-items:center;padding:max(22px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+h1{font-size:15px;letter-spacing:.35em;font-weight:600;opacity:.75;margin:4px 0 0;text-transform:uppercase}
+#etat{margin-top:8px;font-size:15px;opacity:.65;min-height:20px;text-align:center}
+#orbe{margin-top:5vh;width:min(46vw,250px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;position:relative;background:radial-gradient(circle at 32% 28%,#bfe3ff,#4da3ff 38%,#7b5cff 72%,#24104d);box-shadow:0 0 70px #4da3ff66,inset 0 0 45px #ffffff55;animation:respire 3.2s ease-in-out infinite;transition:transform .25s}
+#orbe:active{transform:scale(.96)}
+#orbe.ecoute{animation:pulse .8s ease-in-out infinite}
+#orbe.parle{animation:parle .45s ease-in-out infinite alternate}
+@keyframes respire{50%{transform:scale(1.045);box-shadow:0 0 95px #7b5cff88,inset 0 0 55px #ffffff66}}
+@keyframes pulse{50%{transform:scale(1.1);box-shadow:0 0 130px #4da3ffcc,inset 0 0 60px #fff}}
+@keyframes parle{to{transform:scale(1.06) rotate(2deg)}}
+#reponse{margin-top:4vh;max-width:640px;text-align:center;font-size:clamp(20px,3.4vw,30px);line-height:1.35;font-weight:600;min-height:2.6em}
+#entendu{opacity:.6;font-size:15px;min-height:20px;text-align:center}
+form{display:flex;gap:8px;width:min(640px,100%);margin-top:18px}
+input{flex:1;padding:14px 18px;border-radius:99px;border:1px solid #ffffff2e;background:#ffffff14;color:#fff;font-size:16px;outline:none;backdrop-filter:blur(14px)}
+input::placeholder{color:#ffffff88}
+button.envoyer{padding:0 20px;border-radius:99px;border:0;background:#fff;color:#111;font-weight:700;font-size:15px}
+#historique{width:min(640px,100%);margin-top:16px;display:flex;flex-direction:column;gap:6px;font-size:14px;opacity:.85}
+#historique div{background:#ffffff10;border:1px solid #ffffff1a;border-radius:14px;padding:9px 13px;backdrop-filter:blur(10px)}
+details{width:min(640px,100%);margin-top:14px;background:#ffffff0d;border:1px solid #ffffff1c;border-radius:18px;padding:13px 16px;font-size:14.5px;line-height:1.55}
+summary{font-weight:700;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:16px;max-width:640px}
+.chips button{border:1px solid #ffffff2b;background:#ffffff12;color:#fff;border-radius:99px;padding:8px 13px;font-size:13.5px;cursor:pointer}
+#minuteur{font-size:34px;font-weight:800;margin-top:10px;display:none}
+a{color:#8fc6ff}
+</style></head><body>
+<h1>Jarvis</h1><div id="etat">Touche l'orbe et parle</div>
+<button id="orbe" aria-label="Parler à Jarvis"></button>
+<div id="minuteur"></div>
+<div id="reponse">Bonjour lou. Que puis-je faire ?</div>
+<div id="entendu"></div>
+<div class="chips" id="chips"></div>
+<form id="form"><input id="texte" placeholder="Ou écris ta demande…" autocomplete="off"><button class="envoyer">Envoyer</button></form>
+<div id="historique"></div>
+<details><summary>Mettre Jarvis sur l'écran d'accueil + raccourci un appui</summary>
+<p><b>Écran d'accueil :</b> dans Safari, touche Partager, puis « Sur l'écran d'accueil », nomme-le Jarvis. Il s'ouvrira en plein écran, un appui et tu parles.</p>
+<p><b>Raccourci :</b> app Raccourcis, +, action « Ouvrir les URL » avec l'adresse de cette page, nomme-le Jarvis, ajoute-le à l'écran d'accueil ou au bouton Action si ton iPad en a un.</p>
+<p><b>Limite honnête :</b> Apple empêche une page web d'écouter écran verrouillé comme Siri. Jarvis se réveille en un appui, pas à la voix écran éteint.</p>
+</details>
+<script>
+const $=id=>document.getElementById(id), orbe=$('orbe'), etat=$('etat'), rep=$('reponse'), entendu=$('entendu'), hist=$('historique');
+let notes=JSON.parse(localStorage.getItem('jarvis-notes')||'[]'), timer=null, finTimer=0;
+const liens={musique:['https://louskyfly.github.io/lecteur-musique/','ton Lecteur Musique'],vista:['https://louskyfly.github.io/salle-de-jeux/tv-os/','Vista'],jeux:['https://louskyfly.github.io/salle-de-jeux/','la salle de jeux'],photo:['https://louskyfly.github.io/app-photo-clean/','Photo Clean'],youtube:['https://www.youtube.com','YouTube'],spotify:['https://open.spotify.com','Spotify']};
+const blagues=["Pourquoi les plongeurs plongent-ils toujours en arrière ? Parce que sinon, ils tombent dans le bateau.","Que dit un bit à l'autre ? On se retrouve dans le bus.","Pourquoi les squelettes ne se battent jamais ? Ils n'ont pas le cran.","Quel est le comble pour un électricien ? De ne pas être au courant."];
+function parler(t){rep.textContent=t;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1.02;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('fr'));if(v)u.voice=v;u.onstart=()=>orbe.classList.add('parle');u.onend=()=>orbe.classList.remove('parle');speechSynthesis.speak(u)}catch(e){}}
+function journal(q,r){const d=document.createElement('div');d.textContent='« '+q+' » → '+r;hist.prepend(d);while(hist.children.length>5)hist.lastChild.remove()}
+function ouvrir(cle){const[url,nom]=liens[cle];parler("J'ouvre "+nom+".");setTimeout(()=>location.href=url,700);return "Ouverture de "+nom}
+function normaliser(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[?!.,]/g,' ')}
+function nombre(s){const m={une:1,un:1,deux:2,trois:3,quatre:4,cinq:5,dix:10,quinze:15,vingt:20,trente:30,soixante:60};const d=s.match(/\d+/);if(d)return +d[0];for(const k in m)if(new RegExp('\\b'+k+'\\b').test(s))return m[k];return null}
+function minuteur(sec){clearInterval(timer);finTimer=Date.now()+sec*1000;$('minuteur').style.display='block';
+ const tick=()=>{const r=Math.max(0,Math.round((finTimer-Date.now())/1000));$('minuteur').textContent='⏱ '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
+  if(r<=0){clearInterval(timer);$('minuteur').style.display='none';parler("C'est terminé, lou !");try{const a=new (AudioContext||webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.setValueAtTime(.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+.32)})}catch(e){} if(navigator.vibrate)navigator.vibrate([200,100,200])}};
+ tick();timer=setInterval(tick,250)}
+function repondre(brut){
+ const s=normaliser(brut); entendu.textContent='« '+brut+' »'; let r;
+ const aide="Je sais : l'heure, un minuteur, ouvrir ta musique, Vista, les jeux, Photo Clean, YouTube ou Spotify, chercher sur le web, noter, calculer et raconter une blague. Dis par exemple : minuteur cinq minutes.";
+ if(/bonjour|salut|hello/.test(s))r="Bonjour lou. Que puis-je faire ?";
+ else if(/aide|que sais|commande|que peux/.test(s))r=aide;
+ else if(/heure/.test(s))r="Il est "+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+".";
+ else if(/date|quel jour|on est le/.test(s))r="Nous sommes le "+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+".";
+ else if(/minuteur|timer|alarme dans|reveille.moi dans/.test(s)){const n=nombre(s)||1;const sec=/heure/.test(s)?n*3600:/seconde/.test(s)?n:n*60;minuteur(sec);r="Minuteur lancé : "+(sec>=60?Math.round(sec/60)+" minute"+(sec>60?"s":""):sec+" secondes")+"."}
+ else if(/annule.*minuteur|arrete.*minuteur|stop.*minuteur/.test(s)){clearInterval(timer);$('minuteur').style.display='none';r="Minuteur annulé."}
+ else if(/musique|lecteur/.test(s))r=ouvrir('musique');
+ else if(/vista|television|tele\b/.test(s))r=ouvrir('vista');
+ else if(/salle de jeux|jeux|jouer/.test(s))r=ouvrir('jeux');
+ else if(/photo clean|appareil photo|camera/.test(s))r=ouvrir('photo');
+ else if(/youtube/.test(s))r=ouvrir('youtube');
+ else if(/spotify/.test(s))r=ouvrir('spotify');
+ else if(/cherche|recherche|google/.test(s)){const q=brut.replace(/.*(cherche|recherche|google)\s*/i,'').trim()||brut;parler("Je cherche : "+q);setTimeout(()=>location.href='https://www.google.com/search?q='+encodeURIComponent(q),700);r="Recherche : "+q}
+ else if(/note|rappelle.moi de|ajoute.*liste/.test(s)){const t=brut.replace(/.*(note|rappelle-moi de|ajoute à la liste|ajoute a la liste)\s*/i,'').trim();if(t&&t!==brut){notes.push(t);localStorage.setItem('jarvis-notes',JSON.stringify(notes));r="Noté : "+t}else r="Dis-moi quoi noter, par exemple : note acheter du pain."}
+ else if(/mes notes|ma liste|lis.*notes/.test(s))r=notes.length?"Tes notes : "+notes.join(' ; ')+".":"Tu n'as aucune note pour l'instant.";
+ else if(/efface.*notes|vide.*liste/.test(s)){notes=[];localStorage.removeItem('jarvis-notes');r="Notes effacées."}
+ else if(/blague|rigole|drole/.test(s))r=blagues[Math.floor(Math.random()*blagues.length)];
+ else if(/merci/.test(s))r="Avec plaisir, lou.";
+ else if(/qui es.tu|ton nom/.test(s))r="Je suis Jarvis, ton assistant. Version prototype, mais je fais déjà de vraies choses.";
+ else{const expr=s.replace(/combien (font|fait|vaut)/g,'').replace(/plus/g,'+').replace(/moins/g,'-').replace(/fois|multiplie par/g,'*').replace(/divise par/g,'/').replace(/,/g,'.').trim();
+  if(/^[\d\s+\-*/().]+$/.test(expr)&&/\d/.test(expr)&&/[+\-*/]/.test(expr)){try{const v=Function('"use strict";return('+expr+')')();r="Ça fait "+(Math.round(v*100)/100)+"."}catch(e){r=aide}}
+  else r="Je n'ai pas encore cette commande. "+aide}
+ parler(r);journal(brut,r)}
+const Reco=window.SpeechRecognition||window.webkitSpeechRecognition;
+orbe.onclick=()=>{
+ if(!Reco){etat.textContent="Reconnaissance vocale non dispo ici : écris ta demande ci-dessous.";$('texte').focus();return}
+ const rec=new Reco();rec.lang='fr-FR';rec.interimResults=true;
+ rec.onstart=()=>{orbe.classList.add('ecoute');etat.textContent="Je t'écoute…"};
+ rec.onresult=e=>{let t='';for(const res of e.results)t+=res[0].transcript;entendu.textContent='« '+t+' »';if(e.results[e.results.length-1].isFinal)repondre(t)};
+ rec.onerror=e=>{etat.textContent=e.error==='not-allowed'?"Micro refusé : autorise-le dans les réglages Safari.":"Je n'ai pas entendu, réessaie."};
+ rec.onend=()=>{orbe.classList.remove('ecoute');etat.textContent="Touche l'orbe et parle"};
+ try{rec.start()}catch(e){}
+};
+$('form').onsubmit=e=>{e.preventDefault();const t=$('texte').value.trim();if(t){repondre(t);$('texte').value=''}};
+['Quelle heure est-il ?','Minuteur 5 minutes','Ouvre ma musique','Note acheter du pain','Mes notes','Raconte une blague','Aide'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>repondre(c);$('chips').appendChild(b)});
+if(!Reco)etat.textContent="Voix non dispo dans ce navigateur : écris, je répondrai à voix haute.";
+speechSynthesis&&speechSynthesis.getVoices();
+</script></body></html>
