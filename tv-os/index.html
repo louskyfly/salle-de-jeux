@@ -639,6 +639,27 @@ body.theme-lac[data-screen="accueil"] #fg{display:block;background-image:url("ht
 #main{z-index:4}#sidebar,#menupill{z-index:20}
 .atvcard{border-radius:26px;box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,255,255,.22)}
 @media(max-width:1100px){#continue{display:none}.atvcard{width:84px;height:84px}#lock .ltime{font-size:150px}}
+/* ===== v13 : curseur Samsung — survol = focus, clic = OK ===== */
+.foc,#menupill,.atvwrap>b,.atvwrap>span{cursor:pointer}
+#menupill{min-height:64px;padding:16px 28px}
+#menupill:hover,#menupill.focused{transform:scale(1.06);background:linear-gradient(180deg,#fff,rgba(255,255,255,.88));color:#111}
+.atvcard:hover{transform:scale(1.16) translateY(-10px);box-shadow:0 0 0 4px #fff,0 34px 76px rgba(0,0,0,.55)}
+.cont:hover{transform:scale(1.045);box-shadow:0 0 0 4px #fff,0 34px 76px rgba(0,0,0,.55)}
+.nav:hover{background:#fff;color:#111;transform:scale(1.08)}
+.tile:hover .ic{transform:scale(1.1);box-shadow:0 0 0 3px #fff,0 26px 54px rgba(0,0,0,.5)}
+.btn:hover,.mini:hover,.key:hover,.wall:hover,.railitem:hover,.bigcard:hover,.dockapp:hover,.searchpill:hover{box-shadow:0 0 0 3px #fff,0 20px 44px rgba(0,0,0,.45)}
+.atvwrap>b,.atvwrap>span{padding:4px 8px}
+#cursorHelp{position:fixed;left:clamp(24px,3vw,54px);bottom:clamp(24px,3.4vh,44px);z-index:40;max-width:min(620px,72vw);
+ padding:18px 22px;border-radius:24px;color:#fff;font-size:clamp(16px,1.25vw,23px);line-height:1.42;
+ background:rgba(14,20,28,.82);border:1px solid rgba(255,255,255,.42);
+ -webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 26px 64px rgba(0,0,0,.5);display:none}
+#cursorHelp.show{display:block}
+#cursorHelp b{font-size:1.08em}
+#cursorHelp button{margin-left:14px;border:0;border-radius:999px;padding:10px 18px;background:#fff;color:#111;
+ font:inherit;font-weight:700;cursor:pointer;vertical-align:middle}
+body.idle #cursorHelp{display:none!important}
+
 </style></head><body>
 <div id="bg"></div><div id="shade"></div><div id="fg" aria-hidden="true"></div>
 <div id="app">
@@ -647,7 +668,7 @@ body.theme-lac[data-screen="accueil"] #fg{display:block;background-image:url("ht
  <aside id="sidebar">
   <div id="clock"><div class="profile"><span class="avatar">L</span><div><b id="profileName">Lou</b><div class="weather" id="weather">Météo…</div></div></div><div class="clockr"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div></div>
   <nav id="dock"></nav>
-  <div id="sidefoot"><div class="logo">Vista</div><div class="ver">v12 · liquid glass · sans pub</div></div>
+  <div id="sidefoot"><div class="logo">Vista</div><div class="ver">v13 · curseur + flèches · sans pub</div></div>
  </aside>
  <div id="lock"><div class="ldate" id="lockDate"></div><div class="ltime" id="lockTime">--:--</div><div class="lweather" id="lockWeather"></div></div><main id="main"><div id="toprow"><button class="searchpill foc" data-go="recherche"><span id="searchIc"></span>Rechercher un film, une appli…</button><div class="topclock"><b id="topTime">--:--</b><span id="topDate"></span></div></div><div id="head"><h1 id="title">Accueil</h1><div class="sub" id="subtitle"></div></div>
  <section id="content"></section></main>
@@ -657,7 +678,7 @@ body.theme-lac[data-screen="accueil"] #fg{display:block;background-image:url("ht
  <button data-k="left">←</button><button data-k="ok" class="ok">OK</button><button data-k="right">→</button>
  <button data-k="down" style="margin-left:110px;margin-right:110px">↓</button></div>
  <div class="rrow"><button data-k="back">Retour</button><button data-k="home">Accueil</button><button data-k="menu">Menu</button></div></div>
-<div id="toast"></div><div id="hint">Flèches · OK · Retour</div>
+<div id="cursorHelp" role="note"><b>Curseur télécommande :</b> vise une appli et clique pour l’ouvrir. Clic droit = retour. Pour revenir aux flèches, désactive le pointeur dans les réglages du navigateur Samsung.<button id="cursorHelpOk" type="button">Compris</button></div><div id="toast"></div><div id="hint">Flèches · OK · Retour</div>
 <script>
 "use strict";
 function $(s){return document.querySelector(s)}
@@ -935,9 +956,9 @@ function reopen(act){menuOpen=false;openMenu();var t=document.querySelector('#do
 function closeMenu(restore){if(!menuOpen)return;menuOpen=false;clearTimeout(menuTimer);
  document.body.classList.remove("menu-open");
  if(restore){if(prevFocus&&document.body.contains(prevFocus))setFocus(prevFocus);else focusFirst()}}
-function setFocus(el){if(focused)focused.classList.remove("focused");focused=el;
- if(el){el.classList.add("focused");try{el.focus()}catch(e){}
-  try{el.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}}
+function setFocus(el,noScroll){if(focused)focused.classList.remove("focused");focused=el;
+ if(el){el.classList.add("focused");try{el.focus({preventScroll:true})}catch(e){try{el.focus()}catch(e2){}}
+  if(!noScroll)try{el.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}}
 function focusFirst(){
  if(screen==="accueil"){var home=document.querySelector('#content [data-app="netflix"].atvcard');
   if(home)return setFocus(home)}
@@ -973,6 +994,60 @@ function handleKey(name){
  else if(name==="ok"){if(focused)activate(focused)}
  else if(name==="back"){if(screen!=="accueil")go("accueil")}
  else if(name==="home")go("accueil")}
+
+/* v13 curseur Samsung : survol, clic, molette, retour */
+(function(){
+ var lastWake=0,lastWheel=0;
+ function wake(){var n=Date.now();if(n-lastWake<900)return;lastWake=n;
+  if(document.body.classList.contains("idle")){armIdle();focusFirst()}else armIdle();
+  if(menuOpen)armMenu()}
+ function focFrom(t){while(t&&t!==document.body){
+   if(t.classList&&t.classList.contains("foc"))return t;
+   if(t.classList&&t.classList.contains("atvwrap"))return t.querySelector(".atvcard.foc");
+   t=t.parentNode}return null}
+ function hover(e){wake();var el=focFrom(e.target);if(!el)return;
+  var inMenu=(" "+el.className+" ").indexOf(" nav ")>=0;
+  if(menuOpen!==inMenu)return;
+  if(el!==focused)setFocus(el,true)}
+ document.addEventListener("mouseover",hover,true);
+ document.addEventListener("pointerover",hover,true);
+ document.addEventListener("mousemove",wake,true);
+ document.addEventListener("click",function(e){
+  if(e.target&&e.target.id==="cursorHelpOk")return;
+  wake();var el=focFrom(e.target);
+  if(el){var inMenu=(" "+el.className+" ").indexOf(" nav ")>=0;
+   if(menuOpen!==inMenu)return;
+   setFocus(el,true);
+   /* clic sur le nom sous l’icône : le bouton n’a pas reçu le clic */
+   if(!(e.target===el||el.contains(e.target))){e.preventDefault();activate(el)}
+   return}
+  if(menuOpen&&!(e.target.closest&&e.target.closest("#sidebar"))){closeMenu(true)}
+ },true);
+ document.addEventListener("contextmenu",function(e){e.preventDefault();wake();handleKey("back")});
+ document.addEventListener("mousedown",function(e){
+  if(e.button===3||e.button===4){e.preventDefault();wake();handleKey("back")}});
+ document.addEventListener("wheel",function(e){wake();
+  var row=e.target.closest?e.target.closest(".atvrow"):null;
+  var box=row||$("#content");
+  var dy=e.deltaY||0,dx=e.deltaX||0;
+  if(box&&(box.scrollHeight>box.clientHeight+4||box.scrollWidth>box.clientWidth+4)){
+   box.scrollTop+=dy;box.scrollLeft+=dx+(row?dy:0);e.preventDefault();return}
+  var n=Date.now();if(n-lastWheel<260)return;lastWheel=n;
+  if(Math.abs(dx)>Math.abs(dy))move(dx>0?"right":"left");
+  else if(dy)move(dy>0?"down":"up");
+ },{passive:false});
+ /* Bouton retour du navigateur = retour Vista, sans quitter la page */
+ try{history.pushState({vista:1},"",location.href);
+  window.addEventListener("popstate",function(){
+   if(menuOpen||screen!=="accueil"){handleKey("back");
+    try{history.pushState({vista:1},"",location.href)}catch(e){}}})}catch(e){}
+ /* Aide discrète au premier lancement seulement */
+ try{if(!localStorage.getItem("vista-cursor-help")){
+   var h=$("#cursorHelp");if(h){h.classList.add("show");
+    var done=function(){h.classList.remove("show");
+     try{localStorage.setItem("vista-cursor-help","1")}catch(e){}};
+    $("#cursorHelpOk").onclick=done;setTimeout(done,24000)}}}catch(e){}
+})();
 document.addEventListener("keydown",function(e){
  var k=e.keyCode||e.which,name=null;
  if(k===37)name="left";else if(k===39)name="right";else if(k===38)name="up";
