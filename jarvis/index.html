@@ -37,6 +37,7 @@ a{color:#8fc6ff}
 <div id="reponse">Bonjour lou. Que puis-je faire ?</div>
 <div id="entendu"></div>
 <div class="chips" id="chips"></div>
+<div class="chips"><button id="veille">Écoute « Jarvis » en continu : OFF</button><button id="stopvoix">Stop voix</button></div>
 <form id="form"><input id="texte" placeholder="Ou écris ta demande…" autocomplete="off"><button class="envoyer">Envoyer</button></form>
 <div id="historique"></div>
 <details><summary>Mettre Jarvis sur l'écran d'accueil + raccourci un appui</summary>
@@ -47,7 +48,7 @@ a{color:#8fc6ff}
 <script>
 const $=id=>document.getElementById(id), orbe=$('orbe'), etat=$('etat'), rep=$('reponse'), entendu=$('entendu'), hist=$('historique');
 let notes=JSON.parse(localStorage.getItem('jarvis-notes')||'[]'), timer=null, finTimer=0;
-const liens={musique:['https://louskyfly.github.io/lecteur-musique/','ton Lecteur Musique'],vista:['https://louskyfly.github.io/salle-de-jeux/tv-os/','Vista'],jeux:['https://louskyfly.github.io/salle-de-jeux/','la salle de jeux'],photo:['https://louskyfly.github.io/app-photo-clean/','Photo Clean'],youtube:['https://www.youtube.com','YouTube'],spotify:['https://open.spotify.com','Spotify']};
+const liens={musique:['https://louskyfly.github.io/lecteur-musique/','ton Lecteur Musique'],vista:['https://louskyfly.github.io/salle-de-jeux/tv-os/','Vista'],jeux:['https://louskyfly.github.io/salle-de-jeux/','la salle de jeux'],photo:['https://louskyfly.github.io/app-photo-clean/','Photo Clean'],youtube:['https://www.youtube.com','YouTube'],spotify:['https://open.spotify.com','Spotify'],capsule:['https://louskyfly.github.io/capsule-209/','la Capsule 209'],dojo:['https://dojofudoshin.pages-perso.free.fr','le site du Dojo'],instagram:['https://www.instagram.com','Instagram']};
 const blagues=["Pourquoi les plongeurs plongent-ils toujours en arrière ? Parce que sinon, ils tombent dans le bateau.","Que dit un bit à l'autre ? On se retrouve dans le bus.","Pourquoi les squelettes ne se battent jamais ? Ils n'ont pas le cran.","Quel est le comble pour un électricien ? De ne pas être au courant."];
 function parler(t){rep.textContent=t;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1.02;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('fr'));if(v)u.voice=v;u.onstart=()=>orbe.classList.add('parle');u.onend=()=>orbe.classList.remove('parle');speechSynthesis.speak(u)}catch(e){}}
 function journal(q,r){const d=document.createElement('div');d.textContent='« '+q+' » → '+r;hist.prepend(d);while(hist.children.length>5)hist.lastChild.remove()}
@@ -60,13 +61,19 @@ function minuteur(sec){clearInterval(timer);finTimer=Date.now()+sec*1000;$('minu
  tick();timer=setInterval(tick,250)}
 function repondre(brut){
  const s=normaliser(brut); entendu.textContent='« '+brut+' »'; let r;
- const aide="Je sais : l'heure, un minuteur, ouvrir ta musique, Vista, les jeux, Photo Clean, YouTube ou Spotify, chercher sur le web, noter, calculer et raconter une blague. Dis par exemple : minuteur cinq minutes.";
+ const aide="Je sais : heure, date, météo à Montpellier, minuteur, ouvrir musique, Vista, jeux, Photo Clean, Capsule, Dojo, YouTube, Spotify ou Instagram, chercher, noter, calculer, dé, pile ou face et blague. Active l'écoute continue et dis : Jarvis, quelle heure est-il ?";
  if(/bonjour|salut|hello/.test(s))r="Bonjour lou. Que puis-je faire ?";
  else if(/aide|que sais|commande|que peux/.test(s))r=aide;
  else if(/heure/.test(s))r="Il est "+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+".";
  else if(/date|quel jour|on est le/.test(s))r="Nous sommes le "+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+".";
  else if(/minuteur|timer|alarme dans|reveille.moi dans/.test(s)){const n=nombre(s)||1;const sec=/heure/.test(s)?n*3600:/seconde/.test(s)?n:n*60;minuteur(sec);r="Minuteur lancé : "+(sec>=60?Math.round(sec/60)+" minute"+(sec>60?"s":""):sec+" secondes")+"."}
  else if(/annule.*minuteur|arrete.*minuteur|stop.*minuteur/.test(s)){clearInterval(timer);$('minuteur').style.display='none';r="Minuteur annulé."}
+ else if(/meteo|temps qu|temperature/.test(s)){r="Je regarde la météo de Montpellier…";fetch('https://api.open-meteo.com/v1/forecast?latitude=43.61&longitude=3.88&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FParis&forecast_days=1').then(x=>x.json()).then(d=>{const c=d.current,dd=d.daily;parler("À Montpellier, il fait "+Math.round(c.temperature_2m)+" degrés, vent "+Math.round(c.wind_speed_10m)+" kilomètres heure. Aujourd'hui, entre "+Math.round(dd.temperature_2m_min[0])+" et "+Math.round(dd.temperature_2m_max[0])+" degrés, risque de pluie "+dd.precipitation_probability_max[0]+" pour cent.")}).catch(()=>parler("Météo indisponible pour le moment."))}
+ else if(/pile ou face/.test(s))r=Math.random()<.5?"Pile !":"Face !";
+ else if(/lance.*de|de a jouer/.test(s))r="Le dé donne "+(1+Math.floor(Math.random()*6))+".";
+ else if(/capsule/.test(s))r=ouvrir('capsule');
+ else if(/dojo|karate/.test(s))r=ouvrir('dojo');
+ else if(/instagram|insta\b/.test(s))r=ouvrir('instagram');
  else if(/musique|lecteur/.test(s))r=ouvrir('musique');
  else if(/vista|television|tele\b/.test(s))r=ouvrir('vista');
  else if(/salle de jeux|jeux|jouer/.test(s))r=ouvrir('jeux');
@@ -94,8 +101,20 @@ orbe.onclick=()=>{
  rec.onend=()=>{orbe.classList.remove('ecoute');etat.textContent="Touche l'orbe et parle"};
  try{rec.start()}catch(e){}
 };
+let veilleOn=false,recVeille=null;
+function boucleVeille(){if(!veilleOn||!Reco)return;recVeille=new Reco();recVeille.lang='fr-FR';recVeille.interimResults=false;
+ recVeille.onresult=e=>{const t=e.results[e.results.length-1][0].transcript;const n=normaliser(t);
+  if(/jarvis/.test(n)){const cmd=t.replace(/.*jarvis[, ]*/i,'').trim();if(cmd)repondre(cmd);else parler("Oui lou, je t'écoute.");}
+ };
+ recVeille.onend=()=>{if(veilleOn)setTimeout(boucleVeille,400)};
+ recVeille.onerror=()=>{};
+ try{recVeille.start()}catch(e){}}
+$('veille').onclick=()=>{veilleOn=!veilleOn;$('veille').textContent='Écoute « Jarvis » en continu : '+(veilleOn?'ON':'OFF');
+ etat.textContent=veilleOn?"Dis « Jarvis, … » quand tu veux (page ouverte).":"Touche l'orbe et parle";
+ if(veilleOn)boucleVeille();else if(recVeille)try{recVeille.stop()}catch(e){}};
+$('stopvoix').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}};
 $('form').onsubmit=e=>{e.preventDefault();const t=$('texte').value.trim();if(t){repondre(t);$('texte').value=''}};
-['Quelle heure est-il ?','Minuteur 5 minutes','Ouvre ma musique','Note acheter du pain','Mes notes','Raconte une blague','Aide'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>repondre(c);$('chips').appendChild(b)});
+['Quelle heure est-il ?','Météo','Minuteur 5 minutes','Ouvre ma musique','Ouvre Vista','Note acheter du pain','Mes notes','Pile ou face','Raconte une blague','Aide'].forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>repondre(c);$('chips').appendChild(b)});
 if(!Reco)etat.textContent="Voix non dispo dans ce navigateur : écris, je répondrai à voix haute.";
 speechSynthesis&&speechSynthesis.getVoices();
 </script></body></html>
