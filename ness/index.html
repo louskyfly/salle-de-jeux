@@ -88,8 +88,10 @@ input:focus,select:focus{outline:2px solid var(--mint2);border-color:var(--mint)
 canvas.chart{width:100%;height:150px;display:block}
 .hidden{display:none!important}
 #photoPrev{max-width:100%;border-radius:16px;margin:8px 0;display:none}
-.qbtns{display:flex;gap:8px}
-.qbtns button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-size:17px;font-weight:800;cursor:pointer}
+.qbtns{display:flex;gap:8px;flex-wrap:wrap}
+.sleepdisplay{text-align:center;font-size:34px;font-weight:900;margin:10px 0;color:var(--deep)}
+.sleeplabel{font-size:13px;font-weight:800;color:var(--muted);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.qbtns button{flex:1;min-width:52px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-size:17px;font-weight:800;cursor:pointer}
 .qbtns button.on{background:var(--violet);color:#fff;border-color:var(--violet)}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:10px;line-height:1.6}
 </style>
@@ -200,20 +202,24 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px;line-heigh
 
     <section class="card">
       <h2>Sommeil</h2>
-      <form id="sleepForm">
-        <div class="frow">
-          <label class="f"><span>Heure de coucher</span><input id="sBed" type="time" value="23:00"></label>
-          <label class="f"><span>Heure de lever</span><input id="sWake" type="time" value="07:00"></label>
-        </div>
-        <label class="f"><span>Qualité ressentie</span></label>
-        <div class="qbtns" id="qBtns">
-          <button type="button" data-q="1">1</button><button type="button" data-q="2">2</button>
-          <button type="button" data-q="3" class="on">3</button><button type="button" data-q="4">4</button>
-          <button type="button" data-q="5">5</button>
-        </div>
-        <p class="hint" id="sleepInfo"></p>
-        <button class="btn primary" type="submit" style="width:100%;padding:13px">Enregistrer le sommeil</button>
-      </form>
+      <p class="hint">Choisis simplement combien de temps tu as dormi.</p>
+      <div class="sleepdisplay" id="sleepDisplay">7 h 00</div>
+      <div class="sleeplabel">Heures</div>
+      <div class="qbtns" id="sleepHourBtns">
+        <button type="button" data-h="4">4 h</button><button type="button" data-h="5">5 h</button>
+        <button type="button" data-h="6">6 h</button><button type="button" data-h="7">7 h</button>
+        <button type="button" data-h="8">8 h</button><button type="button" data-h="9">9 h</button>
+        <button type="button" data-h="10">10 h</button><button type="button" data-h="11">11 h</button>
+        <button type="button" data-h="12">12 h</button>
+      </div>
+      <div class="sleeplabel">Minutes</div>
+      <div class="qbtns" id="sleepMinBtns">
+        <button type="button" data-m="0">00</button><button type="button" data-m="15">15</button>
+        <button type="button" data-m="30">30</button><button type="button" data-m="45">45</button>
+      </div>
+      <p class="hint" id="sleepInfo"></p>
+      <button class="btn primary" id="sleepSave" type="button" style="width:100%;padding:13px">Enregistrer le sommeil</button>
+      <button class="btn" id="sleepClear" type="button" style="width:100%;padding:11px;margin-top:8px">Effacer le sommeil du jour</button>
     </section>
   </div>
 
@@ -344,7 +350,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 let cur=new Date();cur.setHours(12,0,0,0);
 let calMonth=new Date(cur.getFullYear(),cur.getMonth(),1);
-let period="day", sleepQ=3;
+let period="day", sleepH=7, sleepM=0;
 function day(dateStr){
   if(!db.days[dateStr])db.days[dateStr]={entries:[],water:0,sports:[],sleep:null};
   return db.days[dateStr];
@@ -434,21 +440,27 @@ function render(){
   });
   /* sommeil */
   if(d.sleep){
-    $("sBed").value=d.sleep.bed;$("sWake").value=d.sleep.wake;sleepQ=d.sleep.q||3;
-    document.querySelectorAll("#qBtns button").forEach(b=>b.classList.toggle("on",+b.dataset.q===sleepQ));
-    $("sleepInfo").textContent="Enregistré : "+sleepDuration(d.sleep.bed,d.sleep.wake)+" de sommeil, qualité "+sleepQ+"/5.";
-  }else $("sleepInfo").textContent="";
+    const mins=sleepMins(d.sleep);sleepH=Math.floor(mins/60);sleepM=mins%60;
+    $("sleepInfo").textContent="Enregistré : "+fmtSleep(mins)+" de sommeil.";
+  }else $("sleepInfo").textContent="Aucun sommeil enregistré pour ce jour.";
+  updateSleepButtons();
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function sleepDuration(bed,wake){
-  const[bh,bm]=bed.split(":").map(Number),[wh,wm]=wake.split(":").map(Number);
-  let mins=(wh*60+wm)-(bh*60+bm);if(mins<=0)mins+=1440;
-  return Math.floor(mins/60)+" h "+String(mins%60).padStart(2,"0");
-}
+function fmtSleep(mins){return Math.floor(mins/60)+" h "+String(mins%60).padStart(2,"0");}
 function sleepMins(s){
   if(!s)return 0;
-  const[bh,bm]=s.bed.split(":").map(Number),[wh,wm]=s.wake.split(":").map(Number);
-  let mins=(wh*60+wm)-(bh*60+bm);if(mins<=0)mins+=1440;return mins;
+  if(s.totalMins!=null)return +s.totalMins||0;
+  if(s.hours!=null||s.minutes!=null)return (+s.hours||0)*60+(+s.minutes||0);
+  if(s.bed&&s.wake){ /* ancien format conservé pour le journal */
+    const[bh,bm]=s.bed.split(":").map(Number),[wh,wm]=s.wake.split(":").map(Number);
+    let mins=(wh*60+wm)-(bh*60+bm);if(mins<=0)mins+=1440;return mins;
+  }
+  return 0;
+}
+function updateSleepButtons(){
+  document.querySelectorAll("#sleepHourBtns button").forEach(b=>b.classList.toggle("on",+b.dataset.h===sleepH));
+  document.querySelectorAll("#sleepMinBtns button").forEach(b=>b.classList.toggle("on",+b.dataset.m===sleepM));
+  const el=$("sleepDisplay");if(el)el.textContent=fmtSleep(sleepH*60+sleepM);
 }
 
 /* formulaire aliment */
@@ -520,16 +532,16 @@ $("sportForm").addEventListener("submit",e=>{
   save();render();renderJournal();
 });
 
-/* sommeil */
-document.querySelectorAll("#qBtns button").forEach(b=>b.onclick=()=>{
-  sleepQ=+b.dataset.q;
-  document.querySelectorAll("#qBtns button").forEach(x=>x.classList.toggle("on",x===b));
-});
-$("sleepForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  day(iso(cur)).sleep={bed:$("sBed").value,wake:$("sWake").value,q:sleepQ};
+/* sommeil : boutons heures / minutes */
+document.querySelectorAll("#sleepHourBtns button").forEach(b=>b.onclick=()=>{sleepH=+b.dataset.h;updateSleepButtons();});
+document.querySelectorAll("#sleepMinBtns button").forEach(b=>b.onclick=()=>{sleepM=+b.dataset.m;updateSleepButtons();});
+$("sleepSave").onclick=()=>{
+  day(iso(cur)).sleep={hours:sleepH,minutes:sleepM,totalMins:sleepH*60+sleepM};
   save();render();renderJournal();
-});
+};
+$("sleepClear").onclick=()=>{
+  day(iso(cur)).sleep=null;save();render();renderJournal();
+};
 
 /* navigation dates + onglets */
 $("prevDay").onclick=()=>{cur.setDate(cur.getDate()-1);render();renderJournal();};
