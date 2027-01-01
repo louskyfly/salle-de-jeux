@@ -12,10 +12,10 @@ canvas{display:block}#ui{position:fixed;inset:0;pointer-events:none;z-index:5}
 #feed{position:absolute;right:18px;top:216px;text-align:right;font-weight:700;font-size:14px;text-shadow:0 1px 5px #000;line-height:1.45}
 #weapon{position:absolute;right:20px;bottom:20px;text-align:right;text-shadow:0 2px 8px #000}#weapon b{font-size:26px}#ammo{font-size:20px;font-weight:800;color:#8ff7ff}
 #prompt{position:absolute;left:50%;bottom:116px;transform:translateX(-50%);background:rgba(8,8,28,.78);border:1px solid #67f6ff;padding:10px 17px;border-radius:99px;font-weight:800;display:none;white-space:nowrap}
-#joy{position:absolute;left:22px;bottom:88px;width:124px;height:124px;border-radius:50%;background:rgba(103,246,255,.1);border:1px solid rgba(103,246,255,.55);pointer-events:auto;touch-action:none}
-#stick{position:absolute;left:40px;top:40px;width:44px;height:44px;border-radius:50%;background:rgba(143,247,255,.9)}
+#joy{position:absolute;left:18px;bottom:82px;width:142px;height:142px;border-radius:50%;background:rgba(103,246,255,.1);border:1px solid rgba(103,246,255,.55);pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:46px;top:46px;width:50px;height:50px;border-radius:50%;background:rgba(143,247,255,.9)}
 .btn{position:absolute;right:20px;width:66px;height:66px;border-radius:50%;background:rgba(10,10,34,.58);border:1px solid rgba(103,246,255,.65);color:#fff;font-weight:900;pointer-events:auto;touch-action:none}
-#fire{bottom:104px;width:94px;height:94px;background:rgba(255,47,179,.55)}#jump{bottom:212px}
+#fire{bottom:96px;width:108px;height:108px;background:rgba(255,47,179,.55)}#jump{bottom:212px}
 #reloadBtn{right:102px;bottom:104px;width:56px;height:56px}#swapBtn{right:102px;bottom:174px;width:56px;height:56px}
 #healBtn{left:158px;bottom:94px;right:auto;width:56px;height:56px}#pickBtn{left:158px;bottom:164px;right:auto;width:56px;height:56px}
 @media(pointer:fine){#joy,.btn{display:none}}
@@ -23,7 +23,16 @@ canvas{display:block}#ui{position:fixed;inset:0;pointer-events:none;z-index:5}
 .card{text-align:center;padding:34px 40px;border-radius:30px;background:rgba(10,10,32,.72);border:1px solid rgba(103,246,255,.45);max-width:620px;box-shadow:0 0 60px rgba(0,229,255,.18)}
 .card h1{margin:0;font-size:clamp(38px,7vw,58px);letter-spacing:.03em;color:#8ff7ff;text-shadow:0 0 24px rgba(0,229,255,.75)}
 .card p{color:#d9dcff;line-height:1.55}.card button{border:0;border-radius:99px;padding:16px 36px;font-size:18px;font-weight:900;background:linear-gradient(90deg,#00e5ff,#ff2fb3);color:#fff;cursor:pointer}
-#vignette{position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(255,0,60,.0);transition:box-shadow .15s}#adsBtn{right:178px;bottom:104px;width:56px;height:56px;background:rgba(0,229,255,.35)}#grenadeBtn{right:178px;bottom:174px;width:56px;height:56px;background:rgba(255,214,10,.35)}#gyroBtn{position:absolute;top:64px;left:16px;pointer-events:auto;border:1px solid rgba(103,246,255,.65);background:rgba(10,10,34,.62);color:#fff;border-radius:99px;padding:9px 14px;font-weight:900}.skinRow{display:flex;gap:10px;justify-content:center;margin:16px 0}.skin{width:42px;height:42px;border-radius:50%;border:3px solid transparent;cursor:pointer}.skin.sel{border-color:#fff;transform:scale(1.12)}#gyroSens{width:180px;accent-color:#00e5ff}.menuLabel{font-weight:800;color:#8ff7ff;margin-top:12px}</style></head><body><div id="ui">
+#vignette{position:absolute;inset:0;box-shadow:inset 0 0 120px rgba(255,0,60,.0);transition:box-shadow .15s}#adsBtn{right:178px;bottom:104px;width:56px;height:56px;background:rgba(0,229,255,.35)}#grenadeBtn{right:178px;bottom:174px;width:56px;height:56px;background:rgba(255,214,10,.35)}#gyroBtn{position:absolute;top:64px;left:16px;pointer-events:auto;border:1px solid rgba(103,246,255,.65);background:rgba(10,10,34,.62);color:#fff;border-radius:99px;padding:9px 14px;font-weight:900}.skinRow{display:flex;gap:10px;justify-content:center;margin:16px 0}.skin{width:42px;height:42px;border-radius:50%;border:3px solid transparent;cursor:pointer}.skin.sel{border-color:#fff;transform:scale(1.12)}#gyroSens{width:180px;accent-color:#00e5ff}.menuLabel{font-weight:800;color:#8ff7ff;margin-top:12px}
+#spec{position:absolute;inset:0;display:none;background:radial-gradient(1000px 700px at 20% 0%,rgba(0,229,255,.22),transparent),radial-gradient(1000px 700px at 90% 100%,rgba(255,47,179,.22),transparent),#070714;pointer-events:auto;padding:22px}
+#specGrid{display:grid;grid-template-columns:1fr 340px;gap:20px;height:calc(100% - 74px)}
+#bigMap{width:100%;height:100%;border-radius:28px;border:2px solid rgba(103,246,255,.7);background:rgba(8,8,32,.92);box-shadow:0 0 60px rgba(0,229,255,.22)}
+.specCard{background:rgba(12,12,36,.78);border:1px solid rgba(103,246,255,.45);border-radius:26px;padding:20px;backdrop-filter:blur(18px);overflow:auto}
+.specCard h2{color:#8ff7ff;margin:0 0 12px}.specBig{font-size:54px;font-weight:900;color:#fff;line-height:1}
+#specFeed{line-height:1.6;font-weight:700}.modeRow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+#playSpec{background:rgba(255,255,255,.12);border:1px solid #67f6ff}
+@media(max-width:760px){#hud b{font-size:18px}.bar{width:34vw}#map{width:92px;height:92px;top:70px}#feed{display:none}#weapon b{font-size:20px}}
+</style></head><body><div id="ui">
 <div id="hud"><b>NEON ROYALE</b><div id="alive">20 joueurs en vie</div><div class="bar"><div id="shield"></div></div><div class="bar"><div id="hp"></div></div><div id="meds" style="font-weight:800;margin-top:6px">Soins : 1 · H</div></div>
 <div id="zone">Zone 170 m</div><canvas id="map" width="252" height="252"></canvas><div id="feed"></div><div id="cross"></div><div id="prompt"></div>
 <div id="weapon"><div id="slots">1 · Fusil d'assaut</div><b id="wname">Fusil d'assaut</b><div id="ammo">30 / 90</div></div>
@@ -31,13 +40,19 @@ canvas{display:block}#ui{position:fixed;inset:0;pointer-events:none;z-index:5}
 <button class="btn" id="healBtn">Soin</button><button class="btn" id="pickBtn">Prendre</button>
 <button class="btn" id="swapBtn">Arme</button><button class="btn" id="reloadBtn">Rech.</button>
 <button class="btn" id="adsBtn">Visée</button><button class="btn" id="grenadeBtn">Gren.</button><button class="btn" id="jump">Saut</button><button class="btn" id="fire">TIR</button><button id="gyroBtn">Gyro OFF</button>
+<div id="spec"><h1 style="margin:0 0 14px;color:#8ff7ff;letter-spacing:.04em">NEON ROYALE · ÉCRAN GÉANT</h1><div id="specGrid">
+<canvas id="bigMap" width="1000" height="1000"></canvas>
+<div class="specCard"><h2>En vie</h2><div class="specBig" id="specAlive">20</div>
+<h2 style="margin-top:22px">Morts</h2><div class="specBig" id="specDead">0</div>
+<h2 style="margin-top:22px">Zone</h2><div id="specZone" style="font-size:24px;font-weight:900">170 m</div>
+<h2 style="margin-top:22px">Événements</h2><div id="specFeed">En attente des joueurs…</div></div></div></div>
 <div id="overlay"><div class="card"><h1 id="ovTitle">NEON ROYALE</h1>
 <p id="ovText">Arène industrielle cyberpunk : conteneurs, plateformes, passerelles et tours néon. Ramasse des armes, reste dans la zone, dernier vivant gagne.<br>Partage ce lien : les vrais joueurs rejoignent la même partie.</p>
 <div class="menuLabel">Couleur du joueur</div><div class="skinRow" id="skinRow"></div>
 <div class="menuLabel">Visée gyroscopique</div><p style="margin:6px 0">Incline la tablette pour viser, un seul bouton à gérer : TIR.</p>
 <label>Sensibilité <input id="gyroSens" type="range" min="0.4" max="2.2" step="0.1" value="1"></label>
 <div id="bestScore" style="margin-top:12px;font-weight:800"></div><div id="daily" style="margin-top:6px;color:#ffd60a;font-weight:800"></div>
-<button id="play">Entrer dans l'arène</button></div></div></div>
+<label style="display:block;margin:12px;font-weight:800">Inverser joystick <input id="invJoy" type="checkbox" checked></label><div class="modeRow"><button id="play">Jouer (téléphone)</button><button id="playSpec">Écran géant (tablette)</button></div></div></div></div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -295,7 +310,7 @@ try{mqttClient=mqtt.connect('wss://broker.emqx.io:8084/mqtt');
    const to=pos.clone().sub(from);if(to.length()<110&&to.normalize().dot(dir)>.996&&!lineBlocked(from,pos))damage(14)}
  }catch(e){}})}catch(e){}
 setInterval(()=>{if(started&&mqttClient&&mqttClient.connected)
- mqttClient.publish(topic,JSON.stringify({type:'pos',id:myId,x:pos.x,y:pos.y,z:pos.z,yaw,color:skinColor}))},200);
+ mqttClient.publish(topic,JSON.stringify({type:'pos',id:myId,x:pos.x,y:pos.y,z:pos.z,yaw,color:skinColor,alive,kills,zoneR,zoneCx,zoneCz,zoneTimer}))},200);
 
 /* Skins, classement local, défi du jour */
 (function(){const row=$('#skinRow');[0x00e5ff,0xff2fb3,0xffd60a,0x30d158,0xbf5af2,0xff9f0a].forEach((c,i)=>{
@@ -348,10 +363,10 @@ bindBtn('#jump',()=>jump=true,()=>jump=false);
 bindBtn('#reloadBtn',reload);bindBtn('#swapBtn',swap);bindBtn('#healBtn',heal);bindBtn('#pickBtn',pickup);
 let joy={x:0,y:0},look=null;const joyEl=$('#joy'),stick=$('#stick');
 joyEl.addEventListener('touchmove',e=>{e.preventDefault();const r=joyEl.getBoundingClientRect(),t=e.touches[0];
- let dx=(t.clientX-r.left-62)/46,dy=(t.clientY-r.top-62)/46;
+ let dx=(t.clientX-r.left-71)/52,dy=(t.clientY-r.top-71)/52;
  const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}
  if(len<.14){dx=0;dy=0}
- joy={x:dx,y:dy};stick.style.transform='translate('+(dx*36)+'px,'+(dy*36)+'px)'},{passive:false});
+ const inv=document.querySelector('#invJoy')&&document.querySelector('#invJoy').checked?-1:1;joy={x:dx*inv,y:dy*inv};stick.style.transform='translate('+(dx*42)+'px,'+(dy*42)+'px)'},{passive:false});
 joyEl.addEventListener('touchend',()=>{joy={x:0,y:0};stick.style.transform=''});
 addEventListener('touchmove',e=>{const t=[...e.touches].find(t=>t.clientX>innerWidth/2&&t.clientY<innerHeight*.68);
  if(t&&look){yaw-=(t.clientX-look.x)*.006;pitch=Math.max(-1.3,Math.min(1.3,pitch-(t.clientY-look.y)*.006))}
@@ -384,6 +399,27 @@ function drawMap(){const g=mapCtx,S=252,c=S/2,scale=c/185;g.clearRect(0,0,S,S);
  g.fillStyle='#fff';for(const p of peers.values()){g.beginPath();g.arc(c+p.pos.x*scale,c+p.pos.z*scale,5,0,7);g.fill()}
  g.save();g.translate(c+pos.x*scale,c+pos.z*scale);g.rotate(-yaw);
  g.fillStyle='#67f6ff';g.beginPath();g.moveTo(0,-11);g.lineTo(7,8);g.lineTo(-7,8);g.closePath();g.fill();g.restore()}
+
+let spectator=false;const specEvents=[];
+const _say=say;
+document.querySelector('#playSpec').onclick=()=>{spectator=true;document.querySelector('#overlay').style.display='none';
+ document.querySelector('#spec').style.display='block';started=true;gameStart=performance.now();
+ specEvents.unshift('Écran géant connecté');};
+function drawSpec(){if(!spectator)return;const cv=document.querySelector('#bigMap'),g=cv.getContext('2d'),S=1000,c=S/2,scale=c/190;
+ g.clearRect(0,0,S,S);const grad=g.createRadialGradient(c,c,50,c,c,c);grad.addColorStop(0,'#17173a');grad.addColorStop(1,'#070714');
+ g.fillStyle=grad;g.fillRect(0,0,S,S);
+ g.strokeStyle='rgba(0,229,255,.16)';for(let i=0;i<=10;i++){g.beginPath();g.moveTo(i*100,0);g.lineTo(i*100,S);g.stroke();g.beginPath();g.moveTo(0,i*100);g.lineTo(S,i*100);g.stroke()}
+ g.fillStyle='rgba(103,246,255,.35)';for(const s of solids)if(s.top>=6)g.fillRect(c+s.minX*scale,c+s.minZ*scale,(s.maxX-s.minX)*scale,(s.maxZ-s.minZ)*scale);
+ g.strokeStyle='#ff2fb3';g.lineWidth=6;g.shadowColor='#ff2fb3';g.shadowBlur=24;g.beginPath();g.arc(c+zoneCx*scale,c+zoneCz*scale,zoneR*scale,0,7);g.stroke();g.shadowBlur=0;
+ g.fillStyle='#ffd60a';for(const ch of chests)if(!ch.open){g.beginPath();g.arc(c+ch.x*scale,c+ch.z*scale,8,0,7);g.fill()}
+ for(const b of bots)if(b.alive){g.fillStyle='#ff3b4e';g.beginPath();g.arc(c+b.pos.x*scale,c+b.pos.z*scale,11,0,7);g.fill();
+  g.fillStyle='#fff';g.font='bold 20px system-ui';g.fillText(Math.ceil(b.hp),c+b.pos.x*scale+14,c+b.pos.z*scale+6)}
+ g.fillStyle='#fff';for(const p of peers.values()){g.beginPath();g.arc(c+p.pos.x*scale,c+p.pos.z*scale,13,0,7);g.fill()}
+ document.querySelector('#specAlive').textContent=alive;
+ document.querySelector('#specDead').textContent=20-alive;
+ document.querySelector('#specZone').textContent=Math.round(zoneR)+' m · '+Math.max(0,Math.ceil(zoneTimer))+' s';
+ document.querySelector('#specFeed').innerHTML=(feed.innerHTML||'Partie en cours')+'<br>'+specEvents.slice(0,5).join('<br>');}
+setInterval(drawSpec,250);
 /* Boucle */
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
