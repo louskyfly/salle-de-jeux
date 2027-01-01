@@ -1,0 +1,88 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Undercover</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#0b0b10;color:#fff;min-height:100dvh;padding:24px}
+h1{font-size:42px;margin:8px 0}h2{font-size:30px}.sub{color:#aaa}
+.card{background:#1a1a24;border-radius:24px;padding:22px;margin:16px 0}
+button{width:100%;border:0;border-radius:18px;padding:18px;font-size:19px;font-weight:800;background:#30d158;color:#04150a;margin:8px 0}
+button.ghost{background:#262633;color:#fff}button.danger{background:#ff453a;color:#fff}
+input,select{width:100%;padding:16px;border-radius:16px;border:1px solid #333;background:#111;color:#fff;font-size:18px;margin:6px 0}
+.word{font-size:44px;font-weight:900;text-align:center;padding:36px 10px}
+.player{display:flex;justify-content:space-between;padding:14px;background:#22222f;border-radius:16px;margin:8px 0;font-size:18px}
+.dead{opacity:.35;text-decoration:line-through}.hide{display:none}
+</style></head><body>
+<h1>Undercover</h1><p class="sub">Un intrus, un mot presque pareil, des mensonges très sérieux.</p>
+<div id="setup" class="card">
+<label>Nombre de joueurs</label>
+<select id="n"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
+<div id="names"></div>
+<button onclick="start()">Lancer la partie</button>
+</div>
+<div id="reveal" class="card hide"></div>
+<div id="game" class="card hide"></div>
+<script>
+const PAIRS=[["Banane","Cornichon"],["Chaussette","Gant de toilette"],["Licorne","Âne déguisé"],["Pizza","Crêpe au fromage"],["Toilettes","Trône"],["Professeur","Surveillant"],["Chat","Tigre de salon"],["Douche","Pluie intérieure"],["Pantalon","Pyjama"],["Voiture","Trottinette de luxe"],["Frigo","Armoire froide"],["Brosse à dents","Balai miniature"],["Soleil","Ampoule géante"],["Mer","Baignoire XXL"],["Café","Jus de réveil"],["École","Usine à devoirs"],["Zombie","Lundi matin"],["Super-héros","Mec en collants"],["Fantôme","Drap qui marche"],["Fromage","Chaussure qui sent fort"],["Baleine","Sous-marin vivant"],["Miroir","Jumeau silencieux"],["Oreiller","Nuage de lit"],["Souris","Rat de bureau"],["Vampire","Moustique géant"],["Robot","Grille-pain intelligent"],["Pirate","Voleur en bateau"],["Chocolat","Bonheur marron"],["Ascenseur","Boîte qui monte"],["Parapluie","Champignon portable"],["Téléphone","Doudou des adultes"],["Cactus","Plante qui pique"],["Montagne","Gros caillou"],["Avion","Bus volant"],["Lunettes","Fenêtres pour les yeux"],["Moustache","Brosse sous le nez"],["Bébé","Mini patron"],["Squelette","Homme très maigre"],["Dragon","Lézard qui tousse du feu"],["Glace","Neige sucrée"]];
+let players=[],pair,undercover,turn=0,votes={},phase="reveal",round=1;
+const $=id=>document.getElementById(id);
+function drawNames(){const n=+$("n").value;$("names").innerHTML=Array.from({length:n},(_,i)=>`<input id="name${i}" placeholder="Joueur ${i+1}" value="Joueur ${i+1}">`).join("")}
+$("n").onchange=drawNames;drawNames();
+function start(){
+ const n=+$("n").value;
+ players=Array.from({length:n},(_,i)=>({name:$("name"+i).value.trim()||("Joueur "+(i+1)),alive:true}));
+ pair=PAIRS[Math.floor(Math.random()*PAIRS.length)];
+ undercover=Math.floor(Math.random()*n);turn=0;round=1;phase="reveal";
+ $("setup").classList.add("hide");$("game").classList.add("hide");$("reveal").classList.remove("hide");
+ showReveal();
+}
+function showReveal(){
+ const p=players[turn];
+ $("reveal").innerHTML=`<h2>Au tour de ${p.name}</h2><p class="sub">Les autres ferment les yeux. Oui, même toi là-bas.</p>
+ <button onclick="showWord()">Voir mon mot secret</button>`;
+}
+function showWord(){
+ const w=turn===undercover?pair[1]:pair[0];
+ $("reveal").innerHTML=`<h2>${players[turn].name}</h2><div class="word">${w}</div>
+ <p class="sub">Mémorise-le. Ne le dis surtout pas mot pour mot.</p>
+ <button onclick="nextReveal()">C'est bon, je cache</button>`;
+}
+function nextReveal(){turn++;if(turn<players.length)showReveal();else discussion()}
+function discussion(){
+ $("reveal").classList.add("hide");$("game").classList.remove("hide");
+ $("game").innerHTML=`<h2>Manche ${round} — discussion</h2>
+ <p class="sub">Chacun donne un indice sur son mot, sans le dire. L'intrus doit improviser comme un champion.</p>
+ ${players.map(p=>`<div class="player ${p.alive?"":"dead"}"><span>${p.name}</span><span>${p.alive?"En vie":"Éliminé"}</span></div>`).join("")}
+ <button onclick="startVote()">Passer aux votes</button>`;
+}
+function startVote(){votes={};turn=0;showVote()}
+function aliveIdx(){return players.map((p,i)=>p.alive?i:-1).filter(i=>i>=0)}
+function showVote(){
+ const alive=aliveIdx();
+ if(turn>=alive.length)return resultVote();
+ const voter=alive[turn];
+ $("game").innerHTML=`<h2>${players[voter].name} vote</h2><p class="sub">Qui est l'intrus ? Vote en secret.</p>
+ ${alive.filter(i=>i!==voter).map(i=>`<button class="ghost" onclick="vote(${i})">${players[i].name}</button>`).join("")}`;
+}
+function vote(i){votes[i]=(votes[i]||0)+1;turn++;showVote()}
+function resultVote(){
+ let max=-1,winner=-1,tie=false;
+ for(const i in votes){if(votes[i]>max){max=votes[i];winner=+i;tie=false}else if(votes[i]===max)tie=true}
+ if(tie){$("game").innerHTML=`<h2>Égalité !</h2><p class="sub">Personne n'est éliminé. Discutez encore, bande de détectives.</p><button onclick="round++;discussion()">Manche suivante</button>`;return}
+ players[winner].alive=false;
+ const wasUnder=winner===undercover;
+ $("game").innerHTML=`<h2>${players[winner].name} est éliminé</h2>
+ <p class="sub">${Object.entries(votes).map(([i,v])=>players[i].name+" : "+v+" vote(s)").join(" · ")}</p>
+ <div class="word">${wasUnder?"C'était l'intrus !":"Ce n'était pas l'intrus…"}</div>
+ ${wasUnder?`<p class="sub">Dernière chance pour l'intrus : deviner le mot des autres.</p>
+ <input id="guess" placeholder="Le mot des innocents ?">
+ <button onclick="guessWord()">Valider ma devinette</button>`
+ :aliveIdx().length<=2?`<div class="word">L'intrus gagne !</div><p class="sub">C'était ${players[undercover].name}, mot : ${pair[1]}. Les autres avaient : ${pair[0]}.</p><button onclick="location.reload()">Rejouer</button>`
+ :`<button onclick="round++;discussion()">Continuer</button>`}`;
+}
+function guessWord(){
+ const g=$("guess").value.trim().toLowerCase(),ok=g===pair[0].toLowerCase();
+ $("game").innerHTML=`<div class="word">${ok?"L'intrus vole la victoire !":"Les innocents gagnent !"}</div>
+ <p class="sub">Mot des innocents : ${pair[0]} · mot de l'intrus : ${pair[1]} (${players[undercover].name}).</p>
+ <button onclick="location.reload()">Rejouer</button>`;
+}
+</script></body></html>
