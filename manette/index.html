@@ -107,6 +107,48 @@ body{background:#000}
 .game .gi{width:64px;height:64px;border-radius:20px}
 .btn.primary{background:#fff;color:#000;box-shadow:none}
 .stagewrap{border-radius:32px;border:1px solid rgba(255,255,255,.16)}
+
+/* ===== Refonte lisibilité iPad + téléphone ===== */
+#host{padding:14px 16px calc(12px + env(safe-area-inset-bottom));gap:12px}
+.top{gap:12px;min-height:48px}.logo{font-size:23px}.logo .mark{width:42px;height:42px;border-radius:13px}
+.main{grid-template-columns:minmax(0,1fr) 336px;grid-template-areas:"stage side";gap:14px}
+.stagewrap{grid-area:stage;min-width:0;min-height:0}
+.side{grid-area:side;overflow:hidden;gap:12px}
+.card{padding:14px 16px;border-radius:24px;flex:none}
+.card h2{font-size:16px}.card p{font-size:13px}
+#qr{width:148px;height:148px;margin:10px auto 6px;border-radius:14px}
+.code{font-size:32px;letter-spacing:.24em}
+.players{max-height:118px;overflow:auto;margin-top:10px;scrollbar-width:none}
+.pchip{padding:8px 11px;border-radius:14px}
+.games{flex:1;min-height:0;max-height:none;display:flex;flex-direction:column;gap:9px;overflow:auto;padding:2px;scrollbar-width:none}
+.game{flex:none;display:grid;grid-template-columns:48px minmax(0,1fr) auto;column-gap:12px;align-items:center;text-align:left;padding:11px 13px;border-radius:20px}
+.game .gi{width:48px;height:48px;border-radius:15px;margin:0;grid-row:1/3}
+.game .gi svg{width:26px;height:26px}
+.game b{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game span{font-size:12.5px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.game .tag{grid-column:3;grid-row:1;margin:0;font-size:10.5px;white-space:nowrap}
+#changeGame{position:absolute;top:14px;left:14px;z-index:6;background:rgba(10,10,20,.62);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:11px 17px;font-weight:800;font-size:15px;backdrop-filter:blur(14px)}
+.hud{top:16px;left:178px;right:16px}
+.hud .title{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bigmsg{padding:76px 34px 34px}.bigmsg p{font-size:16.5px}
+.controls{flex-wrap:wrap;gap:10px}.btn{padding:13px 24px;font-size:16px}
+@media (max-width:900px){
+ #host{height:auto;min-height:100dvh;overflow:visible;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+ .main{display:flex;flex-direction:column;gap:12px}
+ .stagewrap{flex:none;height:54dvh;min-height:340px}
+ .side{overflow:visible}
+ .games{overflow:visible}
+ .players{max-height:none}
+ .controls{position:sticky;bottom:0;background:rgba(0,0,0,.72);backdrop-filter:blur(18px);padding:10px 0 calc(4px + env(safe-area-inset-bottom));z-index:8}
+ .controls .btn{flex:1;padding:13px 10px;font-size:15px;white-space:nowrap}
+ .ver{display:none}.logo small{display:none}
+ .hud{left:160px}.bigmsg h1{font-size:34px}
+}
+@media (max-height:500px) and (orientation:landscape){
+ #pad{gap:8px;padding-top:10px;padding-bottom:10px}
+ #padScore{font-size:30px}.padtop .av{width:36px;height:36px}
+ #fireBtn{height:72px}
+}
 </style>
 </head>
 <body>
@@ -130,7 +172,7 @@ body{background:#000}
       </div>
       <div class="games" id="gameGrid"></div>
     </div>
-    <div class="stagewrap" id="stageWrap"><button id="changeGame" style="position:absolute;top:14px;left:14px;z-index:5;background:rgba(10,10,20,.55);border:1px solid var(--line);border-radius:999px;padding:11px 18px;font-weight:800;backdrop-filter:blur(14px)">Changer de jeu</button><button id="exitFs" aria-label="Quitter le grand écran">Quitter le grand écran</button>
+    <div class="stagewrap" id="stageWrap"><button id="changeGame">Changer de jeu</button><button id="exitFs" aria-label="Quitter le grand écran">Quitter le grand écran</button>
       <canvas id="stage"></canvas>
       <div class="hud"><div><div class="title" id="hudTitle">Choisis un jeu</div><div class="sub" id="hudSub"></div></div><div class="spacer"></div><div class="pill" id="hudClock" style="pointer-events:none"></div></div>
       <div class="bigmsg" id="bigMsg"><div class="in"><h1 id="bigTitle">Prêt ?</h1><p id="bigText">Scanne le QR code avec un téléphone, choisis un jeu à gauche, puis lance la partie.</p></div></div>
