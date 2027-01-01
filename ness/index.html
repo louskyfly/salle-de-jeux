@@ -37,21 +37,27 @@ h1{margin:0;font-size:34px;letter-spacing:3px}
 .macro{margin:14px 0}
 .macro .mrow{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}
 .macro .mrow b{font-size:16px}
-.bar{height:12px;border-radius:99px;background:#e8f0ec;overflow:hidden}
+.bar{height:14px;border-radius:99px;background:#edf2f1;overflow:hidden}
+.nutribox{background:#f8fafa;border:2px solid #e3e9e8;border-radius:26px;padding:18px 20px;margin-top:12px}
+.nutribox .macro{margin:16px 0}.nutribox .macro:first-child{margin-top:2px}.nutribox .macro:last-child{margin-bottom:2px}
+.nutribox .mrow{color:#8a9794;font-size:17px}.nutribox .mrow b{font-weight:600;color:#8a9794}.nutribox .mrow span{font-weight:600}
+.mealnutri{margin:12px 0 4px;padding:14px 16px;border-radius:20px}
+.mealnutri .macro{margin:10px 0}.mealnutri .mrow{font-size:15px}
 .bar i{display:block;height:100%;border-radius:99px;transition:width .4s}
 .pct{color:var(--mut);font-size:13px}
 .meal{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)}
 .meal:last-child{border-bottom:0;padding-bottom:2px}
-.micon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;flex:none;background:#eef7f4}
+.micon{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;flex:none;padding:7px}
+.miconin{width:100%;height:100%;border-radius:50%;background:#fff;display:grid;place-items:center}
 .micon svg{width:30px;height:30px}
 .mbody{flex:1;min-width:0}
-.mtitle{font-weight:800;font-size:18px}
-.mkcal{color:var(--mut);font-size:15px;margin:2px 0 8px}
+.mtitle{font-weight:800;font-size:21px}
+.mkcal{color:#5f6d6a;font-size:17px;margin:3px 0 8px}
 .mbar{height:8px;border-radius:99px;background:#e8f0ec;overflow:hidden}
 .mbar i{display:block;height:100%;background:var(--mint);border-radius:99px;transition:width .4s}
 .mbar.over i{background:var(--red)}
 .mmacros{font-size:13px;color:var(--mut);margin-top:7px;line-height:1.5}
-.addbtn{width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:26px;cursor:pointer;flex:none;line-height:1}
+.addbtn{width:62px;height:62px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:26px;cursor:pointer;flex:none;line-height:1}
 .entries{margin-top:10px}
 .entry{display:flex;align-items:center;gap:8px;background:#f6faf8;border-radius:12px;padding:9px 12px;margin-top:7px;font-size:14px}
 .entry .en{flex:1;min-width:0}
@@ -126,13 +132,13 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px;line-heigh
           <circle cx="95" cy="95" r="82" fill="none" stroke="#e8f0ec" stroke-width="16"/>
           <circle id="ring" cx="95" cy="95" r="82" fill="none" stroke="#14b8a6" stroke-width="16" stroke-linecap="round" stroke-dasharray="515" stroke-dashoffset="515"/>
         </svg>
-        <div class="ringcenter"><div class="big" id="remaining">1391</div><div class="lbl">Restantes<br>sur 1391 kcal</div></div>
+        <div class="ringcenter"><div class="big" id="remaining">1391</div><div class="lbl">Restantes</div></div>
       </div>
       <div><div class="big" id="burned">0</div><div class="lbl">Brûlées</div></div>
     </div>
     <p class="hint" style="text-align:center" id="netLine"></p>
-    <h2 style="margin-top:18px">Valeurs nutritives du jour</h2>
-    <div id="macros"></div>
+    <h2 style="margin-top:22px;font-size:26px">Valeurs nutritives</h2>
+    <div class="nutribox" id="macros"></div>
   </section>
 
   <section class="card">
@@ -378,14 +384,14 @@ function render(){
   $("ring").style.stroke=rem<0?"#e11d48":"#14b8a6";
   $("netLine").textContent="Net du jour : "+Math.round(t.kcal-t.burned)+" kcal (mangées − brûlées).";
   const macros=[
-    ["Glucides",t.g,MACRO_GOAL.g,"#14b8a6"],
-    ["Protéines",t.p,MACRO_GOAL.p,"#7c6cf0"],
-    ["Lipides",t.l,MACRO_GOAL.l,"#f59e0b"]];
+    ["Calories",Math.round(t.kcal),GOAL,"kcal"],
+    ["Glucides",r1(t.g),MACRO_GOAL.g,"g"],
+    ["Protéines",r1(t.p),MACRO_GOAL.p,"g"],
+    ["Lipides",r1(t.l),MACRO_GOAL.l,"g"]];
   $("macros").innerHTML=macros.map(m=>{
     const pct=m[2]?Math.round(m[1]/m[2]*100):0;
-    const left=Math.max(0,r1(m[2]-m[1]));
-    return '<div class="macro"><div class="mrow"><b>'+m[0]+'</b><span>'+r1(m[1])+' / '+m[2]+' g · <span class="pct">'+pct+' % · reste '+left+' g</span></span></div>'+
-    '<div class="bar"><i style="width:'+Math.min(100,pct)+'%;background:'+m[3]+'"></i></div></div>';
+    return '<div class="macro"><div class="mrow"><b>'+m[0]+'</b><span>'+m[1]+' / '+m[2]+' '+m[3]+'</span></div>'+
+    '<div class="bar"><i style="width:'+Math.min(100,pct)+'%;background:#6fc9b8"></i></div></div>';
   }).join("");
   /* repas */
   $("meals").innerHTML=MEALS.map(m=>{
@@ -400,11 +406,14 @@ function render(){
       '<small>'+x.e.grams+' g · '+Math.round(x.e.kcal)+' kcal · G '+r1(x.e.g)+' g · P '+r1(x.e.p)+' g · L '+r1(x.e.l)+' g'+(x.e.cook?" · "+escapeHtml(x.e.cook):"")+'</small></div>'+
       '<button class="iconbtn" data-dup="'+x.i+'" title="Dupliquer" aria-label="Dupliquer">⧉</button>'+
       '<button class="iconbtn" data-del="'+x.i+'" title="Supprimer" aria-label="Supprimer">✕</button></div>').join("");
-    return '<div class="meal"><div class="micon">'+m.icon+'</div><div class="mbody">'+
-      '<div class="mtitle">'+m.name+'</div>'+
-      '<div class="mkcal">'+Math.round(mk)+' / '+m.kcal+' kcal'+(mk>m.kcal?' · <b style="color:var(--red)">dépassé de '+Math.round(mk-m.kcal)+'</b>':' · reste '+Math.round(m.kcal-mk))+'</div>'+
-      '<div class="mbar'+(mk>m.kcal?" over":"")+'"><i style="width:'+pct+'%"></i></div>'+
-      '<div class="mmacros">Glucides '+r1(mg)+' / '+m.g+' g · Protéines '+r1(mp)+' / '+m.p+' g · Lipides '+r1(ml)+' / '+m.l+' g</div>'+
+    const nutri=[["Calories",Math.round(mk),m.kcal,"kcal"],["Glucides",r1(mg),m.g,"g"],["Protéines",r1(mp),m.p,"g"],["Lipides",r1(ml),m.l,"g"]]
+      .map(x=>'<div class="macro"><div class="mrow"><b>'+x[0]+'</b><span>'+x[1]+' / '+x[2]+' '+x[3]+'</span></div><div class="bar"><i style="width:'+Math.min(100,x[2]?x[1]/x[2]*100:0)+'%;background:#6fc9b8"></i></div></div>').join("");
+    const foods=list.map(x=>escapeHtml(x.e.name)).join(", ");
+    return '<div class="meal"><div class="micon" style="background:conic-gradient(#00a878 '+pct+'%,#e3e8e7 0)"><div class="miconin">'+m.icon+'</div></div><div class="mbody">'+
+      '<div class="mtitle">'+m.name+' →</div>'+
+      '<div class="mkcal">'+Math.round(mk)+' / '+m.kcal+' kcal</div>'+
+      (foods?'<div class="mkcal" style="font-size:15px">'+foods+'</div>':"")+
+      '<div class="nutribox mealnutri">'+nutri+'</div>'+
       '<div class="entries">'+entries+'</div></div>'+
       '<button class="addbtn" data-add="'+m.id+'" aria-label="Ajouter à '+m.name+'">+</button></div>';
   }).join("");
