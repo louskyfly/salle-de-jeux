@@ -123,7 +123,7 @@ body.fs #exitFs{display:flex}
       </div>
       <div class="games" id="gameGrid"></div>
     </div>
-    <div class="stagewrap" id="stageWrap"><button id="exitFs" aria-label="Quitter le grand écran">Quitter le grand écran</button>
+    <div class="stagewrap" id="stageWrap"><button id="changeGame" style="position:absolute;top:14px;left:14px;z-index:5;background:rgba(10,10,20,.55);border:1px solid var(--line);border-radius:999px;padding:11px 18px;font-weight:800;backdrop-filter:blur(14px)">Changer de jeu</button><button id="exitFs" aria-label="Quitter le grand écran">Quitter le grand écran</button>
       <canvas id="stage"></canvas>
       <div class="hud"><div><div class="title" id="hudTitle">Choisis un jeu</div><div class="sub" id="hudSub"></div></div><div class="spacer"></div><div class="pill" id="hudClock" style="pointer-events:none"></div></div>
       <div class="bigmsg" id="bigMsg"><div class="in"><h1 id="bigTitle">Prêt ?</h1><p id="bigText">Scanne le QR code avec un téléphone, choisis un jeu à gauche, puis lance la partie.</p></div></div>
@@ -349,7 +349,7 @@ function startHost(){
  const toggleFs=()=>{const on=!document.body.classList.contains("fs");setFs(on);
   try{if(on){const el=$("#stageWrap");(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)}
       else if(document.fullscreenElement)document.exitFullscreen()}catch(e){}};
- $("#fsBtn").onclick=toggleFs;$("#fsBtn2").onclick=toggleFs;$("#exitFs").onclick=toggleFs;
+ $("#changeGame").onclick=()=>{document.querySelector(".games").scrollIntoView({behavior:"smooth"});if(document.fullscreenElement)document.exitFullscreen()};$("#fsBtn").onclick=toggleFs;$("#fsBtn2").onclick=toggleFs;$("#exitFs").onclick=toggleFs;
  document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&document.body.classList.contains("fs"))setFs(false);resize()});
 
  /* audio */
