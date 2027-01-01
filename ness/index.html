@@ -94,6 +94,11 @@ input:focus,select:focus{outline:2px solid var(--mint2);border-color:var(--mint)
 canvas.chart{width:100%;height:150px;display:block}
 .hidden{display:none!important}
 #photoPrev{max-width:100%;border-radius:16px;margin:8px 0;display:none}
+.autobox{background:#eefaf6;border:1px solid #bfe8d8;border-radius:16px;padding:14px 16px;margin:12px 0;line-height:1.55}
+.autobox .big{font-size:24px}.status{font-weight:700;color:var(--deep);min-height:22px}
+.photobtn{display:block;text-align:center;background:var(--ink);color:#fff;border-radius:16px;padding:16px;font-size:17px;font-weight:800;cursor:pointer;margin:10px 0}
+details.correct{margin:10px 0}details.correct summary{cursor:pointer;color:var(--mut);font-weight:700;font-size:14px}
+.remain{font-size:13px;color:var(--mut);margin-top:3px}.remain.over{color:var(--red);font-weight:800}
 .qbtns{display:flex;gap:8px;flex-wrap:wrap}
 .sleepdisplay{text-align:center;font-size:34px;font-weight:900;margin:10px 0;color:var(--deep)}
 .sleeplabel{font-size:13px;font-weight:800;color:var(--muted);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
@@ -171,22 +176,26 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px;line-heigh
             <option value="0,0">Bouilli / grillé</option>
           </select></label>
       </div>
-      <div class="frow">
-        <label class="f"><span>Calories totales (kcal)</span>
-          <input id="fKcal" type="number" min="0" step="1" required></label>
-        <label class="f"><span>Glucides (g)</span>
-          <input id="fG" type="number" min="0" step="0.1" value="0"></label>
+      <div class="autobox" id="autoBox">
+        <div class="lbl">Valeurs calculées automatiquement par NESS</div>
+        <div class="big" id="autoKcal">— kcal</div>
+        <div id="autoMacros">Choisis un aliment ou prends une photo : calories, glucides, protéines et lipides seront indiqués ici, sans que tu aies à les connaître.</div>
+        <div class="status" id="aiStatus"></div>
       </div>
-      <div class="frow">
-        <label class="f"><span>Protéines (g)</span>
-          <input id="fP" type="number" min="0" step="0.1" value="0"></label>
-        <label class="f"><span>Lipides (g)</span>
-          <input id="fL" type="number" min="0" step="0.1" value="0"></label>
-      </div>
-      <label class="f"><span>Photo du plat (aide-mémoire, estimation à ajuster à la main)</span>
-        <input id="fPhoto" type="file" accept="image/*" capture="environment"></label>
+      <label class="photobtn" for="fPhoto">Prendre une photo du repas — l'IA l'interprète</label>
+      <input id="fPhoto" type="file" accept="image/*" capture="environment" class="hidden">
       <img id="photoPrev" alt="Photo du plat">
-      <p class="hint">La reconnaissance automatique par photo n'est pas branchée (elle demanderait un service payant ou une clé). La photo sert d'aide-mémoire : choisis l'aliment dans la liste, ajuste les grammes, les valeurs se calculent toutes seules et restent modifiables avant validation. Tes aliments personnalisés sont mémorisés pour les retrouver facilement.</p>
+      <p class="hint">Photo : l'IA gratuite Puter estime les aliments, les portions, les calories, glucides, protéines et lipides. C'est une estimation : vérifie le nom et les grammes, ajuste si besoin, puis ajoute au repas. La photo est envoyée au service IA pour l'analyse, elle n'est pas sauvegardée dans NESS.</p>
+      <details class="correct"><summary>Correction optionnelle des valeurs (seulement si tu les connais)</summary>
+        <div class="frow" style="margin-top:10px">
+          <label class="f"><span>Calories totales (kcal)</span><input id="fKcal" type="number" min="0" step="1"></label>
+          <label class="f"><span>Glucides (g)</span><input id="fG" type="number" min="0" step="0.1" value="0"></label>
+        </div>
+        <div class="frow">
+          <label class="f"><span>Protéines (g)</span><input id="fP" type="number" min="0" step="0.1" value="0"></label>
+          <label class="f"><span>Lipides (g)</span><input id="fL" type="number" min="0" step="0.1" value="0"></label>
+        </div>
+      </details>
       <button class="btn primary" type="submit" style="width:100%;padding:15px;font-size:16px">Ajouter au repas</button>
     </form>
   </section>
@@ -309,6 +318,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px;line-heigh
 <footer>NESS · objectif 1391 kcal · 2 L d'eau · les valeurs nutritionnelles sont des estimations modifiables, pas un avis médical.</footer>
 </div>
 
+<script src="https://js.puter.com/v2/"></script>
 <script>
 "use strict";
 const GOAL=1391, WATER_GOAL=2000;
@@ -347,6 +357,33 @@ const CATALOG={
 "Pizza":[266,33,11,10],"Burger":[295,30,17,12],"Sushi (6 pièces)":[180,30,6,3],
 "Cottage cheese / cotta":[98,3.4,11,4.3]
 };
+Object.assign(CATALOG,{
+"Semoule cuite":[112,23,3.8,0.2],"Boulgour cuit":[83,18,3.1,0.2],"Lentilles corail cuites":[110,17,7.5,0.4],
+"Haricots rouges cuits":[127,23,8.7,0.5],"Tofu":[76,1.9,8,4.8],"Steak haché 15 %":[210,0,26,12],
+"Escalope de veau":[110,0,24,1.5],"Porc filet":[143,0,21,6],"Saucisse":[300,2,13,27],"Lardons":[420,1,14,40],
+"Crevettes":[99,0.2,24,0.3],"Moules":[86,3.7,12,2.2],"Sardines":[208,0,25,11],"Maquereau":[205,0,19,14],
+"Colin":[90,0,19,1.2],"Jambon cru":[240,0.5,28,14],"Blanc de poulet":[110,0,23,1.2],
+"Compote sans sucre ajouté":[55,12,0.4,0.2],"Yaourt grec":[97,3.6,9,5],"Petit suisse":[110,3.5,9,7],
+"Céréales petit déjeuner":[380,84,7,1.5],"Biscottes":[390,74,11,5],"Gâteau":[400,55,5,18],
+"Cookie":[480,64,5,22],"Brownie":[466,60,6,23],"Glace vanille":[207,24,3.5,11],"Sorbet":[130,32,0.5,0.2],
+"Frites de patate douce":[160,27,1.6,5],"Patate douce cuite":[90,21,2,0.1],"Maïs doux":[96,21,3.4,1.5],
+"Petits pois":[81,14,5.4,0.4],"Champignons":[22,3.3,3.1,0.3],"Oignon":[40,9.3,1.1,0.1],
+"Poivron":[31,6,1,0.3],"Concombre":[15,3.6,0.7,0.1],"Aubergine":[25,6,1,0.2],
+"Épinards":[23,3.6,2.9,0.4],"Chou-fleur":[25,5,1.9,0.3],"Poireau":[61,14,1.5,0.3],
+"Pêche":[39,9.5,0.9,0.3],"Poire":[57,15,0.4,0.1],"Raisin":[69,18,0.7,0.2],"Melon":[34,8.2,0.8,0.2],
+"Kiwi":[61,15,1.1,0.5],"Mangue":[60,15,0.8,0.4],"Ananas":[50,13,0.5,0.1],
+"Jus d'orange":[45,10,0.7,0.2],"Lait d'avoine":[47,7,1,1.5],"Lait d'amande":[24,3,0.5,1.1],
+"Crème fraîche 15 %":[172,3.5,2.5,15],"Mayonnaise":[680,1,1,75],"Ketchup":[112,26,1.3,0.1],
+"Vinaigrette":[450,4,0.5,48],"Houmous":[166,14,8,10],"Guacamole":[150,8,2,13],
+"Tartine beurre confiture":[320,55,6,8],"Sandwich jambon beurre":[280,32,13,11],
+"Salade composée":[120,8,6,7],"Ratatouille":[55,8,1.5,2],"Gratin dauphinois":[150,15,3,8],
+"Lasagnes":[160,16,8,7],"Hachis parmentier":[140,14,8,6],"Omelette":[155,1,11,12],
+"Quiche lorraine":[300,22,11,19],"Tarte aux légumes":[220,24,6,11],"Wrap poulet":[210,25,13,7],
+"Couscous poulet légumes":[150,22,9,3],"Paella":[160,22,8,4],"Chili con carne":[130,13,9,4],
+"Curry de poulet":[150,8,14,7],"Soupe de poisson":[70,5,7,2],"Velouté de potiron":[50,8,1.2,1.5]
+});
+const ALIASES={"poulet":"Blanc de poulet","blanc de poulet":"Blanc de poulet","riz":"Riz cuit","pates":"Pâtes cuites","pâtes":"Pâtes cuites","oeuf":"Œuf","œufs":"Œuf","oeufs":"Œuf","yaourt":"Yaourt nature","jus orange":"Jus d'orange","orange pressee":"Orange pressée (jus)","cotta":"Cottage cheese / cotta","fromage blanc":"Fromage blanc 0 %","pain":"Pain complet","cafe":"Café sans sucre","café":"Café sans sucre","the":"Thé sans sucre","thé":"Thé sans sucre","frites":"Frites","salade":"Salade composée","soupe":"Soupe de légumes"};
+function normName(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
 const SPORT_KCAL_MIN={"Marche":4,"Randonnée":6,"Course à pied":10,"Trail":11,"Vélo":8,"Natation":9,
 "Salle — boxing":9,"Salle — RPM":10,"Salle — crossfit":11};
 const KEY="ness-v1";
@@ -390,8 +427,10 @@ function render(){
     ["Lipides",r1(t.l),MACRO_GOAL.l,"g"]];
   $("macros").innerHTML=macros.map(m=>{
     const pct=m[2]?Math.round(m[1]/m[2]*100):0;
+    const left=Math.round((m[2]-m[1])*10)/10;
     return '<div class="macro"><div class="mrow"><b>'+m[0]+'</b><span>'+m[1]+' / '+m[2]+' '+m[3]+'</span></div>'+
-    '<div class="bar"><i style="width:'+Math.min(100,pct)+'%;background:#6fc9b8"></i></div></div>';
+    '<div class="bar"><i style="width:'+Math.min(100,pct)+'%;background:#6fc9b8"></i></div>'+
+    '<div class="remain'+(left<0?' over':'')+'">'+(left>=0?'Reste à consommer : '+left+' '+m[3]:'Dépassé de '+Math.abs(left)+' '+m[3])+'</div></div>';
   }).join("");
   /* repas */
   $("meals").innerHTML=MEALS.map(m=>{
@@ -407,7 +446,7 @@ function render(){
       '<button class="iconbtn" data-dup="'+x.i+'" title="Dupliquer" aria-label="Dupliquer">⧉</button>'+
       '<button class="iconbtn" data-del="'+x.i+'" title="Supprimer" aria-label="Supprimer">✕</button></div>').join("");
     const nutri=[["Calories",Math.round(mk),m.kcal,"kcal"],["Glucides",r1(mg),m.g,"g"],["Protéines",r1(mp),m.p,"g"],["Lipides",r1(ml),m.l,"g"]]
-      .map(x=>'<div class="macro"><div class="mrow"><b>'+x[0]+'</b><span>'+x[1]+' / '+x[2]+' '+x[3]+'</span></div><div class="bar"><i style="width:'+Math.min(100,x[2]?x[1]/x[2]*100:0)+'%;background:#6fc9b8"></i></div></div>').join("");
+      .map(x=>{const left=Math.round((x[2]-x[1])*10)/10;return '<div class="macro"><div class="mrow"><b>'+x[0]+'</b><span>'+x[1]+' / '+x[2]+' '+x[3]+'</span></div><div class="bar"><i style="width:'+Math.min(100,x[2]?x[1]/x[2]*100:0)+'%;background:#6fc9b8"></i></div><div class="remain'+(left<0?' over':'')+'">'+(left>=0?'Reste pour ce repas : '+left+' '+x[3]:'Dépassé de '+Math.abs(left)+' '+x[3])+'</div></div>';}).join("");
     const foods=list.map(x=>escapeHtml(x.e.name)).join(", ");
     return '<div class="meal"><div class="micon" style="background:conic-gradient(#00a878 '+pct+'%,#e3e8e7 0)"><div class="miconin">'+m.icon+'</div></div><div class="mbody">'+
       '<div class="mtitle">'+m.name+' →</div>'+
@@ -479,28 +518,105 @@ function refreshFoodList(){
   $("foodList").innerHTML=[...new Set(names)].sort().map(n=>'<option value="'+escapeHtml(n)+'">').join("");
 }
 function foodValues(name){
-  return (db.customFoods&&db.customFoods[name])||CATALOG[name]||null;
+  if(!name)return null;
+  if(db.customFoods&&db.customFoods[name])return db.customFoods[name];
+  if(CATALOG[name])return CATALOG[name];
+  const alias=ALIASES[normName(name)];
+  if(alias&&CATALOG[alias])return CATALOG[alias];
+  const n=normName(name);
+  const all=Object.assign({},CATALOG,db.customFoods||{});
+  const key=Object.keys(all).find(k=>normName(k)===n||normName(k).includes(n)||n.includes(normName(k)));
+  return key?all[key]:null;
+}
+let autoSource="";
+function setAuto(kcal,g,p,l,source){
+  $("fKcal").value=Math.round(kcal||0);$("fG").value=r1(g||0);$("fP").value=r1(p||0);$("fL").value=r1(l||0);
+  $("autoKcal").textContent=Math.round(kcal||0)+" kcal";
+  $("autoMacros").textContent="Glucides "+r1(g||0)+" g · Protéines "+r1(p||0)+" g · Lipides "+r1(l||0)+" g"+(source?" — "+source:"");
+  autoSource=source||"";
 }
 function recalcFood(){
-  const v=foodValues($("fName").value.trim());
+  const name=$("fName").value.trim();
+  const v=foodValues(name);
   const grams=+$("fGrams").value||0;
   const cook=$("fCook").value.split(",").map(Number);
   if(v&&grams>0){
-    $("fKcal").value=Math.round(v[0]*grams/100+cook[0]);
-    $("fG").value=r1(v[1]*grams/100);
-    $("fP").value=r1(v[2]*grams/100);
-    $("fL").value=r1(v[3]*grams/100+cook[1]);
+    setAuto(v[0]*grams/100+cook[0],v[1]*grams/100,v[2]*grams/100,v[3]*grams/100+cook[1],"calculé automatiquement pour "+grams+" g");
+    $("aiStatus").textContent="";
+  }else if(name){
+    $("autoKcal").textContent="— kcal";
+    $("autoMacros").textContent="Aliment hors catalogue : NESS demandera une estimation automatique à l'IA quand tu ajouteras, tu n'as rien à calculer.";
   }
 }
 ["fName","fGrams","fCook"].forEach(id=>$(id).addEventListener("input",recalcFood));
-$("fPhoto").addEventListener("change",e=>{
+function parseAiJson(text){
+  const m=String(text||"").match(/\{[\s\S]*\}/);
+  if(!m)throw new Error("réponse IA illisible");
+  return JSON.parse(m[0]);
+}
+async function puterAsk(prompt,media){
+  if(!window.puter||!puter.ai||!puter.ai.chat)throw new Error("IA Puter non chargée");
+  const models=["gpt-5.4-nano","rekaai/reka-edge"];
+  let lastErr=null;
+  for(const model of models){
+    try{
+      const res=media?await puter.ai.chat(prompt,media,{model}):await puter.ai.chat(prompt,{model});
+      const txt=(res&&res.message&&res.message.content)||(res&&res.text)||String(res||"");
+      return Array.isArray(txt)?txt.map(x=>x.text||"").join(" "):txt;
+    }catch(e){lastErr=e;}
+  }
+  throw lastErr||new Error("IA indisponible");
+}
+async function estimateFoodAI(name,grams,cookLabel){
+  $("aiStatus").textContent="Estimation automatique en cours…";
+  const prompt="Tu es nutritionniste. Estime pour "+grams+" g de « "+name+" », cuisson : "+cookLabel+". Réponds UNIQUEMENT en JSON valide, sans texte autour : {\"kcal\":nombre,\"g\":nombre,\"p\":nombre,\"l\":nombre} où g=glucides en grammes, p=protéines en grammes, l=lipides en grammes, pour la portion entière.";
+  const data=parseAiJson(await puterAsk(prompt));
+  setAuto(+data.kcal||0,+data.g||0,+data.p||0,+data.l||0,"estimé automatiquement par l'IA pour "+grams+" g");
+  $("aiStatus").textContent="Estimation IA prête, vérifie le nom et les grammes.";
+}
+function fileToDataUrl(file){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const scale=Math.min(1,1024/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");
+      c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      resolve(c.toDataURL("image/jpeg",0.82));
+    };
+    img.onerror=reject;
+    img.src=URL.createObjectURL(file);
+  });
+}
+async function analyzePhotoAI(file){
+  $("aiStatus").textContent="L'IA regarde la photo et estime le repas…";
+  const dataUrl=await fileToDataUrl(file);
+  const prompt="Tu es nutritionniste. Analyse la photo de ce repas. Identifie les aliments visibles et estime les portions. Réponds UNIQUEMENT en JSON valide, sans texte autour, au format : {\"name\":\"nom court du plat en français\",\"grams\":poids total estimé en grammes,\"kcal\":calories totales,\"g\":glucides totaux en grammes,\"p\":protéines totales en grammes,\"l\":lipides totaux en grammes,\"detail\":\"liste courte aliments et portions estimées\"}. Sois réaliste sur les portions d'une assiette normale.";
+  const data=parseAiJson(await puterAsk(prompt,dataUrl));
+  if(data.name)$("fName").value=String(data.name).slice(0,80);
+  if(+data.grams>0)$("fGrams").value=Math.round(+data.grams);
+  setAuto(+data.kcal||0,+data.g||0,+data.p||0,+data.l||0,"estimé par l'IA depuis la photo"+(data.detail?" : "+String(data.detail).slice(0,160):""));
+  $("aiStatus").textContent="Photo interprétée. Vérifie le nom et les grammes, puis ajoute au repas.";
+}
+$("fPhoto").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
   const img=$("photoPrev");img.src=URL.createObjectURL(f);img.style.display="block";
+  try{await analyzePhotoAI(f);}
+  catch(err){
+    $("aiStatus").textContent="IA photo indisponible pour le moment : écris le nom du plat, NESS estimera automatiquement à l'ajout.";
+  }
 });
-$("foodForm").addEventListener("submit",e=>{
+$("foodForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const name=$("fName").value.trim();if(!name)return;
   const grams=+$("fGrams").value||100;
+  if(!foodValues(name)&&!(+$("fKcal").value>0)){
+    try{await estimateFoodAI(name,grams,$("fCook").selectedOptions[0].textContent);}
+    catch(err){
+      $("aiStatus").textContent="Estimation automatique impossible pour le moment. Réessaie, ou choisis un aliment proche dans la liste : tu n'as pas à connaître les calories.";
+      return;
+    }
+  }
   const entry={meal:$("fMeal").value,name,grams,
     kcal:+$("fKcal").value||0,g:+$("fG").value||0,p:+$("fP").value||0,l:+$("fL").value||0,
     cook:$("fCook").selectedOptions[0].textContent};
@@ -513,7 +629,7 @@ $("foodForm").addEventListener("submit",e=>{
   }
   save();render();renderJournal();
   $("fName").value="";$("fKcal").value="";$("fG").value=0;$("fP").value=0;$("fL").value=0;
-  $("photoPrev").style.display="none";$("fPhoto").value="";
+  $("photoPrev").style.display="none";$("fPhoto").value="";$("autoKcal").textContent="— kcal";$("autoMacros").textContent="Choisis un aliment ou prends une photo : les valeurs seront indiquées ici automatiquement.";$("aiStatus").textContent="";
   window.scrollTo({top:0,behavior:"smooth"});
 });
 
