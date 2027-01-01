@@ -554,24 +554,53 @@ const keys={};addEventListener('keydown',e=>{keys[e.code]=true;
  if(e.code==='KeyR')reload();if(e.code==='KeyQ'||e.code==='Tab'){e.preventDefault();swap()}
  if(e.code==='KeyH')heal();if(e.code==='KeyV')doPing();if(e.code==='KeyG')throwGrenade();if(e.code==='ControlLeft'||e.code==='KeyC')crouch=!crouch;if(e.code==='KeyE'||e.code==='KeyF')pickup()});
 addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('mousemove',e=>{if(document.pointerLockElement){yaw-=e.movementX*.0021;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*.0021))}});
+addEventListener('mousemove',e=>{if(document.pointerLockElement){const dy=-e.movementX*.0021,dp=-e.movementY*.0021;yaw+=dy;pitch=Math.max(-1.3,Math.min(1.3,pitch+dp));if(gyroOn)adjustGyroBase(dy,dp)}});
 let firing=false,ads=false,crouch=false;
 addEventListener('mousedown',e=>{if(document.pointerLockElement){if(e.button===2)ads=true;else{firing=true;shoot()}}});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mouseup',e=>{if(e.button===2)ads=false;else firing=false});
 
-/* Visée gyroscopique */
-let gyroOn=false,gyroBase=null,gyroYaw=0,gyroPitch=0;
-function calibrateGyro(){gyroBase=null;say('Gyro calibré au centre')}
-function onGyro(e){if(!gyroOn||e.alpha===null||e.beta===null)return;
+/* Visée gyroscopique : quaternion relatif à la calibration.
+   L'ancien calcul (yaw=alpha, pitch=beta) plongeait en paysage : tourner la
+   tablette y modifie beta, donc la caméra partait vers le bas. Ici on prend
+   l'orientation complète alpha/beta/gamma + orientation écran, on la compare
+   à la pose de calibration, et on n'extrait que yaw/pitch relatifs. */
+let gyroOn=false,gyroBase=null,gyroTarget=null;
+const GYRO_PITCH_MAX=1.15,GYRO_DEAD=0.0035; /* ~0,2° de zone morte */
+function screenAngle(){if(typeof window.orientation==='number')return window.orientation;
+ if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle;return 0}
+function deviceQuat(alpha,beta,gamma){
+ const d=Math.PI/180;
+ const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(beta*d,alpha*d,-gamma*d,'YXZ'));
+ q.multiply(new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2)); /* caméra regarde par l'écran */
+ q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-screenAngle()*d));
+ return q}
+function gyroDeltas(baseQ,nowQ){ /* radians, yaw/pitch relatifs, sans roll */
+ const rel=baseQ.clone().invert().multiply(nowQ);
+ const dir=new THREE.Vector3(0,0,-1).applyQuaternion(rel);
+ return{yaw:Math.atan2(-dir.x,-dir.z),
+        pitch:Math.asin(Math.max(-1,Math.min(1,dir.y)))}}
+function deadzone(v){return Math.abs(v)<=GYRO_DEAD?0:v-Math.sign(v)*GYRO_DEAD}
+function calibrateGyro(){gyroBase=null;gyroTarget=null;say('Gyro recalibré : tiens la tablette comme tu vises')}
+function adjustGyroBase(dYaw,dPitch){ /* le tactile/souris décale le centre au lieu de se battre avec le gyro */
+ if(gyroBase){gyroBase.yaw+=dYaw;gyroBase.pitch=Math.max(-GYRO_PITCH_MAX,Math.min(GYRO_PITCH_MAX,gyroBase.pitch+dPitch))}
+ if(gyroTarget){gyroTarget.yaw+=dYaw;gyroTarget.pitch=Math.max(-GYRO_PITCH_MAX,Math.min(GYRO_PITCH_MAX,gyroTarget.pitch+dPitch))}}
+function onGyro(e){if(!gyroOn||e.alpha===null||e.beta===null||e.gamma===null)return;
+ const q=deviceQuat(e.alpha,e.beta,e.gamma);
+ if(!gyroBase){gyroBase={q,yaw,pitch};gyroTarget={yaw,pitch};return}
  const sens=parseFloat(($('#gyroSens')||{}).value||1);
- if(!gyroBase){gyroBase={a:e.alpha,b:e.beta,yaw,pitch};return}
- let da=e.alpha-gyroBase.a;if(da>180)da-=360;if(da<-180)da+=360;
- const db=e.beta-gyroBase.b;
- yaw=gyroBase.yaw-da*Math.PI/180*sens;
- pitch=Math.max(-1.3,Math.min(1.3,gyroBase.pitch+db*Math.PI/180*sens));}
+ const d=gyroDeltas(gyroBase.q,q);
+ gyroTarget.yaw=gyroBase.yaw+deadzone(d.yaw)*sens;
+ gyroTarget.pitch=Math.max(-GYRO_PITCH_MAX,Math.min(GYRO_PITCH_MAX,
+   gyroBase.pitch+deadzone(Math.max(-1.25,Math.min(1.25,d.pitch)))*sens));
+ /* lissage : pas de saut quand un angle traverse sa limite (alpha 359°->0°, etc.) */
+ let dy=gyroTarget.yaw-yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+ yaw+=dy*.38;
+ pitch+=(gyroTarget.pitch-pitch)*.38;
+ pitch=Math.max(-GYRO_PITCH_MAX,Math.min(GYRO_PITCH_MAX,pitch));}
 addEventListener('deviceorientation',onGyro);
-async function setGyro(on){gyroOn=on;gyroBase=null;
- $('#gyroBtn').textContent=on?'Gyro ON · calibrer':'Gyro OFF';
+addEventListener('orientationchange',()=>{if(gyroOn){gyroBase=null;gyroTarget=null}});
+async function setGyro(on){gyroOn=on;gyroBase=null;gyroTarget=null;
+ $('#gyroBtn').textContent=on?'Gyro ON · Recalibrer':'Gyro OFF';
  if(on&&typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
   try{const r=await DeviceOrientationEvent.requestPermission();
    if(r!=='granted'){gyroOn=false;$('#gyroBtn').textContent='Gyro OFF';say('Gyro refusé par iOS')}}catch(e){}}}
@@ -637,7 +666,7 @@ const joyMove=e=>{e.preventDefault();const r=joyEl.getBoundingClientRect(),t=e.t
 joyEl.addEventListener('touchstart',joyMove,{passive:false});joyEl.addEventListener('touchmove',joyMove,{passive:false});
 joyEl.addEventListener('touchend',()=>{joy={x:0,y:0};stick.style.transform=''});
 addEventListener('touchmove',e=>{if(!started){look=null;return}const t=[...e.touches].find(t=>t.clientX>innerWidth/2&&t.clientY<innerHeight*.68);
- if(t&&look){yaw-=(t.clientX-look.x)*.006;pitch=Math.max(-1.3,Math.min(1.3,pitch-(t.clientY-look.y)*.006))}
+ if(t&&look){const dy=-(t.clientX-look.x)*.006,dp=-(t.clientY-look.y)*.006;yaw+=dy;pitch=Math.max(-1.3,Math.min(1.3,pitch+dp));if(gyroOn)adjustGyroBase(dy,dp)}
  look=t?{x:t.clientX,y:t.clientY}:null},{passive:true});
 addEventListener('touchend',()=>look=null);
 /* Zone */
