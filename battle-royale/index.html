@@ -86,7 +86,83 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,san
 .modeSel button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:99px;padding:10px 22px;font-weight:900}
 .modeSel button.sel{background:#fff;color:#000}
 @media(max-width:700px){#teamHud{top:132px;left:12px;padding:8px 10px;font-size:13px}#pingBtn{right:112px;bottom:96px}}
-</style></head><body><div id="ui">
+
+/* ===== Correctif menu + HUD tactile (capture iPad lou) ===== */
+html,body{height:100%}
+#overlay{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));touch-action:pan-y;z-index:20}
+.card{width:min(600px,100%);max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:18px 24px 14px;border-radius:28px;scrollbar-width:thin}
+.card h1{font-size:clamp(30px,5.2vw,44px)}
+.card p{margin:6px 0;font-size:14.5px;line-height:1.4}
+.card button{padding:13px 24px;font-size:16px;touch-action:manipulation}
+.menuLabel{margin-top:9px;font-size:13.5px}
+#nameInput{padding:9px 16px}
+.modeSel{margin:5px 0}.modeSel button{padding:8px 20px}
+#quality{padding:8px 12px}
+.skinRow{margin:7px 0;gap:12px}
+.card button.skin{width:36px;height:36px;padding:0;flex:0 0 auto}
+#gyroSens{width:160px;vertical-align:middle}
+#bestScore{margin-top:7px!important;font-size:13.5px}
+#daily{margin-top:3px!important;font-size:13.5px}
+#menuActions{position:sticky;bottom:-14px;margin:12px -24px -14px;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(9,9,26,.88);backdrop-filter:blur(22px);border-top:1px solid rgba(255,255,255,.16);z-index:2}
+#menuActions .modeRow{margin-top:0}
+#menuActions .modeRow+.modeRow{margin-top:9px}
+#menuActions #play{background:linear-gradient(90deg,#00e5ff,#ff2fb3);color:#fff;min-width:min(220px,60vw)}
+#lobby .modeRow{position:sticky;bottom:-14px;margin:12px -24px -14px;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(9,9,26,.88);backdrop-filter:blur(22px);border-top:1px solid rgba(255,255,255,.16)}
+#lobby h2{font-size:24px}#lobbyCode{font-size:36px}
+#lobbyList{max-height:30dvh}
+/* HUD caché tant que le menu est ouvert : rien ne dépasse derrière la carte */
+body.menuOpen #joy,body.menuOpen .btn,body.menuOpen #pingBtn,body.menuOpen #weapon,body.menuOpen #gyroBtn,body.menuOpen #pauseBtn,body.menuOpen #fsBtn,body.menuOpen #cross,body.menuOpen #prompt{display:none!important}
+/* Boutons tactiles : grille espacée, aucun chevauchement */
+.btn{font-size:13px;padding:0}
+#fire{right:max(18px,env(safe-area-inset-right));bottom:88px;width:98px;height:98px;font-size:17px}
+#jump{right:max(34px,env(safe-area-inset-right));bottom:200px;width:66px;height:66px}
+#reloadBtn{right:130px;bottom:88px;width:58px;height:58px}
+#swapBtn{right:130px;bottom:158px;width:58px;height:58px}
+#adsBtn{right:200px;bottom:88px;width:58px;height:58px}
+#grenadeBtn{right:200px;bottom:158px;width:58px;height:58px}
+#pingBtn{right:200px;bottom:228px;width:54px;height:54px;font-size:12.5px;padding:0}
+#weapon{right:max(20px,env(safe-area-inset-right));bottom:12px}
+#weapon b{font-size:22px}#ammo{font-size:17px}
+#joy{left:max(16px,env(safe-area-inset-left));bottom:74px;width:130px;height:130px}
+#stick{left:40px;top:40px}
+#healBtn{left:158px;bottom:74px;width:56px;height:56px}
+#pickBtn{left:158px;bottom:142px;width:56px;height:56px}
+#gyroBtn{top:122px;left:16px}
+#pauseBtn{top:122px;left:126px}
+#fsBtn{top:122px;left:216px}
+#teamHud{top:168px}
+#prompt{bottom:238px}
+@media(max-height:620px){
+ .card{padding:12px 20px 10px;border-radius:24px}
+ .card h1{font-size:30px}
+ .card p{font-size:13px}
+ #ovText{display:none}
+ .menuLabel{margin-top:6px}
+ .card button.skin{width:30px;height:30px}
+ #menuActions{bottom:-10px;margin:9px -20px -10px;padding-top:8px}
+ #lobby .modeRow{bottom:-10px;margin:9px -20px -10px}
+}
+@media(max-width:760px),(max-height:500px){
+ #fire{right:14px;bottom:78px;width:86px;height:86px}
+ #jump{right:26px;bottom:176px;width:58px;height:58px}
+ #reloadBtn{right:112px;bottom:78px;width:52px;height:52px}
+ #swapBtn{right:112px;bottom:140px;width:52px;height:52px}
+ #adsBtn{right:174px;bottom:78px;width:52px;height:52px}
+ #grenadeBtn{right:174px;bottom:140px;width:52px;height:52px}
+ #pingBtn{right:174px;bottom:202px;width:48px;height:48px}
+ #weapon{bottom:8px;right:14px}#weapon b{font-size:18px}#ammo{font-size:15px}
+ #joy{left:12px;bottom:62px;width:114px;height:114px}
+ #stick{left:34px;top:34px;width:46px;height:46px}
+ #healBtn{left:136px;bottom:62px;width:50px;height:50px}
+ #pickBtn{left:136px;bottom:122px;width:50px;height:50px}
+ #gyroBtn{top:108px;left:12px;padding:7px 11px}
+ #pauseBtn{top:108px;left:112px;padding:7px 11px}
+ #fsBtn{display:none}
+ #teamHud{top:148px}
+ #map{width:88px;height:88px}
+ #prompt{bottom:206px}
+}
+</style></head><body class="menuOpen"><div id="ui">
 <div id="hud"><b>NEON ROYALE</b><div id="alive">20 joueurs en vie</div><div class="bar"><div id="shield"></div></div><div class="bar"><div id="hp"></div></div><div id="meds" style="font-weight:800;margin-top:6px">Soins : 1 · H</div></div>
 <div id="compass">N · NE · E · SE · S · SO · O · NO</div><div id="hitmark"></div><div id="dmgDir"></div><div id="killBanner"></div><button id="pauseBtn">Pause</button><button id="fsBtn">Plein écran</button><div id="zone">Zone 170 m</div><canvas id="map" width="252" height="252"></canvas><div id="feed"></div><div id="cross"></div><div id="prompt"></div>
 <div id="teamHud"><div id="mateName">Coéquipier</div><div class="bar"><div id="mateHp" style="height:100%;width:100%;background:#30d158"></div></div><div id="mateState" style="font-size:12px;opacity:.85">En forme</div></div><div id="downed"><div class="box"><b style="font-size:28px">À terre</b><div id="downTimer">Ton coéquipier peut te réanimer · 30 s</div><div id="reviveWrap"><div id="reviveBar"></div></div></div></div><button id="pingBtn">Ping</button><div id="weapon"><div id="slots">1 · Fusil d'assaut</div><b id="wname">Fusil d'assaut</b><div id="ammo">30 / 90</div></div>
@@ -107,8 +183,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,san
 <div class="menuLabel">Visée gyroscopique</div><p style="margin:6px 0">Incline la tablette pour viser, un seul bouton à gérer : TIR.</p>
 <label>Sensibilité <input id="gyroSens" type="range" min="0.4" max="2.2" step="0.1" value="1"></label>
 <div id="bestScore" style="margin-top:12px;font-weight:800"></div><div id="daily" style="margin-top:6px;color:#ffd60a;font-weight:800"></div>
-<label style="display:block;margin:12px;font-weight:800">Inverser joystick <input id="invJoy" type="checkbox" checked></label><div class="modeRow"><button id="play">Jouer vite</button><button id="createLobby">Créer un salon</button></div>
-<div class="modeRow"><input id="codeInput" maxlength="4" placeholder="CODE"><button id="joinLobby">Rejoindre</button><button id="playSpec">Écran géant</button></div>
+<label style="display:block;margin:8px;font-weight:800">Inverser joystick <input id="invJoy" type="checkbox" checked></label><div id="menuActions"><div class="modeRow"><button id="play">Jouer vite</button><button id="createLobby">Créer un salon</button></div>
+<div class="modeRow"><input id="codeInput" maxlength="4" placeholder="CODE"><button id="joinLobby">Rejoindre</button><button id="playSpec">Écran géant</button></div></div>
 <div id="lobby"><h2>Salon d'attente</h2><div>Code de la partie</div><div id="lobbyCode">----</div>
 <div id="lobbyHint" style="color:#d9dcff;font-weight:700">Les téléphones rejoignent avec ce code ou le lien de la page.</div>
 <div id="lobbyList"></div>
@@ -362,7 +438,7 @@ function refreshHud(){const s=slots[slotIdx];$('#wname').textContent=WEAPONS[s.t
  gglow.material.color.set(WEAPONS[s.type].color)}
 function damage(n){if(over)return;const v=$('#vignette');v.style.boxShadow='inset 0 0 130px rgba(255,0,60,.75)';setTimeout(()=>v.style.boxShadow='inset 0 0 120px rgba(255,0,60,0)',180);if(shield>0){const a=Math.min(shield,n);shield-=a;n-=a}hp-=n;tone(140,.18,'sawtooth',.12);refreshHud();
  if(hp<=0){if(gameMode==='duo'&&!downed&&mateAlive())goDown();else if(downed&&hp<=-40)endGame(false);else if(!downed)endGame(false)}}
-function endGame(win){over=true;started=false;$('#overlay').style.display='grid';
+function endGame(win){over=true;started=false;document.body.classList.add('menuOpen');$('#overlay').style.display='grid';
  $('#ovTitle').textContent=win?(gameMode==='duo'?'VICTOIRE ROYALE EN DUO':'VICTOIRE ROYALE'):'Éliminé';
  const secs=Math.round((performance.now()-gameStart)/1000);let best=[];try{best=JSON.parse(localStorage.getItem('neonBest')||'[]')}catch(e){}
  best.push({rank:alive,kills,secs,win});best.sort((a,b)=>a.rank-b.rank||b.kills-a.kills);best=best.slice(0,5);
@@ -502,7 +578,7 @@ async function setGyro(on){gyroOn=on;gyroBase=null;
 $('#gyroBtn').addEventListener('click',()=>{if(gyroOn)calibrateGyro();else setGyro(true)});
 $('#gyroBtn').addEventListener('dblclick',()=>setGyro(false));
 function startPlaying(){if(over){location.reload();return}
- $('#overlay').style.display='none';started=true;setupTeams();gameStart=performance.now();if(gyroOn)calibrateGyro();tone(440,.2,'triangle',.1);
+ $('#overlay').style.display='none';document.body.classList.remove('menuOpen');started=true;setupTeams();gameStart=performance.now();if(gyroOn)calibrateGyro();tone(440,.2,'triangle',.1);
  if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock();else setGyro(true)}
 $('#play').onclick=startPlaying;
 $('#modeSolo').onclick=()=>setMode('solo');$('#modeDuo').onclick=()=>setMode('duo');
@@ -553,13 +629,14 @@ bindBtn('#adsBtn',()=>ads=true,()=>ads=false);bindBtn('#grenadeBtn',throwGrenade
 bindBtn('#jump',()=>jump=true,()=>jump=false);
 bindBtn('#reloadBtn',reload);bindBtn('#swapBtn',swap);bindBtn('#healBtn',heal);bindBtn('#pickBtn',pickup);
 let joy={x:0,y:0},look=null;const joyEl=$('#joy'),stick=$('#stick');
-joyEl.addEventListener('touchmove',e=>{e.preventDefault();const r=joyEl.getBoundingClientRect(),t=e.touches[0];
- let dx=(t.clientX-r.left-71)/52,dy=(t.clientY-r.top-71)/52;
+const joyMove=e=>{e.preventDefault();const r=joyEl.getBoundingClientRect(),t=e.touches[0],c=r.width/2;
+ let dx=(t.clientX-r.left-c)/(c-14),dy=(t.clientY-r.top-c)/(c-14);
  const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}
  if(len<.14){dx=0;dy=0}
- const inv=document.querySelector('#invJoy')&&document.querySelector('#invJoy').checked?-1:1;joy={x:dx*inv,y:dy*inv};stick.style.transform='translate('+(dx*42)+'px,'+(dy*42)+'px)'},{passive:false});
+ const inv=document.querySelector('#invJoy')&&document.querySelector('#invJoy').checked?-1:1;joy={x:dx*inv,y:dy*inv};stick.style.transform='translate('+(dx*(c-26))+'px,'+(dy*(c-26))+'px)'};
+joyEl.addEventListener('touchstart',joyMove,{passive:false});joyEl.addEventListener('touchmove',joyMove,{passive:false});
 joyEl.addEventListener('touchend',()=>{joy={x:0,y:0};stick.style.transform=''});
-addEventListener('touchmove',e=>{const t=[...e.touches].find(t=>t.clientX>innerWidth/2&&t.clientY<innerHeight*.68);
+addEventListener('touchmove',e=>{if(!started){look=null;return}const t=[...e.touches].find(t=>t.clientX>innerWidth/2&&t.clientY<innerHeight*.68);
  if(t&&look){yaw-=(t.clientX-look.x)*.006;pitch=Math.max(-1.3,Math.min(1.3,pitch-(t.clientY-look.y)*.006))}
  look=t?{x:t.clientX,y:t.clientY}:null},{passive:true});
 addEventListener('touchend',()=>look=null);
@@ -614,7 +691,7 @@ let spectator=false;const specEvents=[];
 const _say=say;
 document.querySelector('#playSpec').onclick=()=>{spectator=true;
  const c=($('#codeInput').value||'').trim().toUpperCase();
- enterLobby(c.length===4?c:Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join(''),false);document.querySelector('#overlay').style.display='none';
+ enterLobby(c.length===4?c:Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join(''),false);document.querySelector('#overlay').style.display='none';document.body.classList.remove('menuOpen');
  document.querySelector('#spec').style.display='block';started=true;gameStart=performance.now();
  specEvents.unshift('Écran géant connecté');};
 function drawSpec(){if(!spectator)return;const cv=document.querySelector('#bigMap'),g=cv.getContext('2d'),S=1000,c=S/2,scale=c/190;
