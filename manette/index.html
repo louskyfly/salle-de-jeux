@@ -301,7 +301,7 @@ const GAMES=[
  {id:"cible",name:"Tir sur cible",desc:"Vise avec ton doigt sur la manette, tire avec le gros bouton. Centre = gros points.",tag:"1 à 8 manettes",icon:"target",grad:"linear-gradient(135deg,#f472b6,#8b5cf6)",ctrl:"aim"},
  {id:"course",name:"Course éclair",desc:"Joystick : slalome entre les cônes, ramasse les éclairs, va le plus loin possible.",tag:"1 à 8 manettes",icon:"flag",grad:"linear-gradient(135deg,#f59e0b,#ff3b4e)",ctrl:"stick"},
  {id:"reflexe",name:"Réflexe couleurs",desc:"La couleur s’affiche sur l’écran : tape la bonne sur ton téléphone, le plus vite possible.",tag:"1 à 8 manettes",icon:"hand",grad:"linear-gradient(135deg,#34d399,#22d3ee)",ctrl:"answers"},
- {id:"territoire",name:"Territoire",desc:"Glisse ton doigt pour peindre le terrain à ta couleur. Le plus de cases gagne.",tag:"1 à 8 manettes",icon:"palette",grad:"linear-gradient(135deg,#a78bfa,#f472b6)",ctrl:"touch"}];
+ {id:"territoire",name:"Tron",desc:"Ton sillage est mortel. Encercle les autres, ne touche ni les murs ni les traînées. Dernier vivant gagne.",tag:"1 à 8 manettes",icon:"palette",grad:"linear-gradient(135deg,#a78bfa,#f472b6)",ctrl:"touch"}];
 const QUIZ=[
  ["Quelle planète est la plus proche du Soleil ?",["Vénus","Mercure","Mars","Terre"],1],
  ["Combien de côtés a un hexagone ?",["5","6","7","8"],1],
@@ -711,7 +711,7 @@ function startHost(){
    const counts={};grid.forEach(v=>{if(v)counts[v]=(counts[v]||0)+1});
    ps.forEach(p=>p.score=Math.round(100*(counts[p.id]||0)/(cols*rows)));
    if(Math.floor(this.t*2)!==Math.floor((this.t+dt)*2))renderPlayers();
-   if(this.t<=0)endGame("Territoire terminé");},
+   if(this.t<=0)endGame("Tron terminé");},
   draw(){bg();const cw=W/cols,ch=H/rows;
    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const v=grid[y*cols+x];
     ctx.fillStyle=v?(players.get(v)||{}).color||"#333":"rgba(255,255,255,.045)";
@@ -755,7 +755,7 @@ function startPad(code){
  }
  function showCtrl(m){
   if(m.ctrl)ctrl=m.ctrl;
-  const names={esquive:"Esquive spatiale",hockey:"Air hockey",quiz:"Quiz éclair",cible:"Tir sur cible",course:"Course éclair",reflexe:"Réflexe couleurs",territoire:"Territoire"};
+  const names={esquive:"Esquive spatiale",hockey:"Air hockey",quiz:"Quiz éclair",cible:"Tir sur cible",course:"Course éclair",reflexe:"Réflexe couleurs",territoire:"Tron"};
   if(m.game)$("#padGame").textContent=names[m.game]||"Mini-jeux";
   const sc=m.scores?m.scores[id]:m.score;
   if(sc!==undefined)$("#padScore").textContent=sc;
@@ -766,7 +766,7 @@ function startPad(code){
   $("#answers").classList.toggle("hidden",ctrl!=="answers");
   $("#fireBtn").classList.toggle("hidden",ctrl!=="aim");
   $("#cross").classList.toggle("hidden",ctrl!=="aim");
-  $("#touchHint").textContent=ctrl==="aim"?"Glisse pour viser, puis TIRER":(m.game==="territoire"?"Glisse pour peindre le terrain":"Glisse ton doigt, ta raquette suit");
+  $("#touchHint").textContent=ctrl==="aim"?"Glisse pour viser, puis TIRER":(m.game==="territoire"?"Glisse pour piloter, évite les traînées":"Glisse ton doigt, ta raquette suit");
   if(ctrl==="answers"&&m.quiz)renderAnswers(m.quiz);
   if(m.phase==="lobby"){$("#answers").dataset.round="";$("#padMsg").textContent="En attente du lancement sur l’écran…"}
  }
